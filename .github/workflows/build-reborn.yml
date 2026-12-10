@@ -31,6 +31,9 @@ jobs:
           java-version: '21'
       - name: Set up Android SDK
         uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          # 旧的 "tools" 包已从 Google 仓库移除，装它会直接让 sdkmanager 失败
+          packages: platform-tools
       - name: Install Android 17 platform
         run: sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
       - name: Verify committed project
@@ -96,6 +99,9 @@ jobs:
           java-version: '21'
       - name: Set up Android SDK
         uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          # 旧的 "tools" 包已从 Google 仓库移除，装它会直接让 sdkmanager 失败
+          packages: platform-tools
       - name: Install Android 17 platform and required build tools
         run: sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
       - name: Run full lint without suppressions
