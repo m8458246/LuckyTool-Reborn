@@ -1,50 +1,58 @@
 package com.luckyzyx.luckytool.hook.scopes.screenshot
 
 import com.highcapable.kavaref.KavaRef.Companion.resolve
-import com.highcapable.kavaref.condition.type.VagueType
-import com.highcapable.kavaref.extension.classOf
 import com.highcapable.yukihookapi.extension.kavaref.hook
+import com.highcapable.yukihookapi.extension.kavaref.intercept
 import com.highcapable.yukihookapi.extension.kavaref.toClass
 import com.highcapable.yukihookapi.hook.entity.YukiBaseHooker
-import com.luckyzyx.luckytool.utils.DexkitUtils.checkDataList
+import com.highcapable.yukihookapi.hook.log.YLog
 import org.lsposed.lsparanoid.Obfuscate
 import org.luckypray.dexkit.DexKitBridge
 
 @Obfuscate
 class CustomizeLongScreenshotMaxCapturedPages(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
     override fun onHook() {
-        //Source ScrollCaptureConfigs -> scroll_configs_max_captured_pages / scroll_configs_max_captured_pixels
         //Source StitchLimitUtils -> isCapturedPagesReachLimit / trimToStitchLimit
-        dexKitBridge.findClass {
+        //ColorOS 17 把类名和方法名一起混淆了（类变成 vl3，方法变成 t()/I()），
+        //原来的结构化 matcher（fieldCount(0) + 方法形状）直接搜不到类。
+        //这两个方法里的日志 tag 字符串还在，改成用字符串锚点定位方法，再按名字+参数个数挂钩。
+        //Source isCapturedPagesReachLimit
+        dexKitBridge.findMethod {
             matcher {
-                fieldCount(0)
-                methods {
-                    add { returnType(classOf<Int>()) }
-                    add { returnType(classOf<Boolean>()) }
-                    add {
-                        paramTypes(classOf<Int>(), classOf<Int>())
-                        returnType(classOf<Int>())
-                    }
-                }
-                usingStrings("StitchLimitUtils")
+                usingStrings("isCapturedPagesReachLimit")
             }
         }.apply {
-            checkDataList("CustomizeLongScreenshotMaxCapturedPages")
-            single().name.toClass().resolve().apply {
-                //isCapturedPagesReachLimit
-                firstMethod {
-                    parameters(VagueType, Int::class)
-                    parameterCount = 2
-                    returnType = Boolean::class
-                }.hook {
+            val target = runCatching { single() }.getOrNull()
+            if (target == null) {
+                YLog.error("CustomizeLongScreenshotMaxCapturedPages -> isCapturedPagesReachLimit not found")
+                return
+            }
+            target.className.toClass().resolve().apply {
+                firstMethodOrNull {
+                    name = target.methodName
+                    parameterCount = target.paramCount
+                }?.hook {
                     intercept(false)
                 }
-                //trimToStitchLimit
-                firstMethod {
-                    parameters(VagueType, Int::class, Int::class)
-                    parameterCount = 3
-                    returnType = Int::class
-                }.hook {
+            }
+        }
+
+        //Source trimToStitchLimit
+        dexKitBridge.findMethod {
+            matcher {
+                usingStrings("trimToStitchLimit")
+            }
+        }.apply {
+            val target = runCatching { single() }.getOrNull()
+            if (target == null) {
+                YLog.error("CustomizeLongScreenshotMaxCapturedPages -> trimToStitchLimit not found")
+                return
+            }
+            target.className.toClass().resolve().apply {
+                firstMethodOrNull {
+                    name = target.methodName
+                    parameterCount = target.paramCount
+                }?.hook {
                     intercept(-1)
                 }
             }

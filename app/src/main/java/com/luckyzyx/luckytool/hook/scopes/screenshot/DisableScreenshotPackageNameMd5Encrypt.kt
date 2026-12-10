@@ -5,7 +5,7 @@ import com.highcapable.kavaref.extension.classOf
 import com.highcapable.yukihookapi.extension.kavaref.hook
 import com.highcapable.yukihookapi.extension.kavaref.toClass
 import com.highcapable.yukihookapi.hook.entity.YukiBaseHooker
-import com.luckyzyx.luckytool.utils.DexkitUtils.checkDataList
+import com.highcapable.yukihookapi.hook.log.YLog
 import org.lsposed.lsparanoid.Obfuscate
 import org.luckypray.dexkit.DexKitBridge
 
@@ -13,33 +13,28 @@ import org.luckypray.dexkit.DexKitBridge
 class DisableScreenshotPackageNameMd5Encrypt(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
     override fun onHook() {
         //Source EncryptUtils
-        dexKitBridge.findClass {
+        //ColorOS 17 把 EncryptUtils 混淆成 vg3，queryEncryptName 被内联进分享 Uri 的构造里，
+        //分享 Uri 的 path 仍然是 encryptToMd5(uri.toString()) 生成的，直接把它改成原样返回
+        dexKitBridge.findMethod {
             matcher {
-            addMethod { returnType(classOf<String>()) }
-                usingStrings("EncryptUtils", "encryptToMd5", "queryEncryptName")
+                paramTypes(classOf<String>())
+                returnType(classOf<String>())
+                usingStrings("encryptToMd5")
             }
         }.apply {
-            checkDataList("DisableScreenshotPackageNameMd5Encrypt")
-
-            findMethod {
-                matcher {
-                    paramTypes(classOf<String>())
-                    returnType(classOf<String>())
-                    usingStrings("queryEncryptName")
-                }
-            }.apply {
-                checkDataList("queryEncryptName")
-
-                single().className.toClass().resolve().apply {
-                    firstMethod {
-                        name = single().methodName
-                        parameters(String::class)
-                        returnType = String::class
-                    }.hook {
-                        before {
-                            val packName = firstArg().get<String>() ?: ""
-                            if (packName.isNotBlank()) result = packName
-                        }
+            val target = runCatching { single() }.getOrNull()
+            if (target == null) {
+                YLog.error("DisableScreenshotPackageNameMd5Encrypt -> encryptToMd5 not found")
+                return
+            }
+            target.className.toClass().resolve().apply {
+                firstMethodOrNull {
+                    name = target.methodName
+                    parameterCount = target.paramCount
+                }?.hook {
+                    before {
+                        val text = firstArg().get<String>()
+                        if (!text.isNullOrBlank()) result = text
                     }
                 }
             }

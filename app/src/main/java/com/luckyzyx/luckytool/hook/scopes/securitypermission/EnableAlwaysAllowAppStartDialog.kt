@@ -12,6 +12,7 @@ import com.highcapable.yukihookapi.extension.kavaref.hook
 import com.highcapable.yukihookapi.extension.kavaref.toClass
 import com.highcapable.yukihookapi.hook.entity.YukiBaseHooker
 import com.luckyzyx.luckytool.utils.DexkitUtils.checkDataList
+import com.highcapable.yukihookapi.hook.log.YLog
 import org.lsposed.lsparanoid.Obfuscate
 import org.luckypray.dexkit.DexKitBridge
 
@@ -26,36 +27,31 @@ class EnableAlwaysAllowAppStartDialog(val dexKitBridge: DexKitBridge) : YukiBase
     class HookAlwaysAllowButton(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
         override fun onHook() {
             //Source COUIAlertDialogBuilder
+            //ColorOS 17 把 COUI 弹窗构建器混淆成 fk，字段结构也变了，
+            //原来的 fields{...} 条件直接搜不到类；这里只用日志 tag 找候选类，
+            //再按「(int, OnClickListener, boolean) 且用到 android.R.id.button3」定位 setButton
             dexKitBridge.findClass {
                 matcher {
-                    fields {
-                    addForType(classOf<Configuration>())
-                        addForType(classOf<ComponentCallbacks>())
-                        addForType(classOf<DialogInterface.OnClickListener>())
-                    }
                     usingStrings("COUIAlertDialogBuilder")
                 }
+            }.findMethod {
+                matcher {
+                    paramTypes(
+                        classOf<Int>(),
+                        classOf<DialogInterface.OnClickListener>(),
+                        classOf<Boolean>()
+                    )
+                    usingNumbers(android.R.id.button3)
+                }
             }.apply {
-                checkDataList("COUIAlertDialogBuilder")
-
-                findMethod {
-                    matcher {
-                        paramTypes(
-                            classOf<Int>(),
-                            classOf<DialogInterface.OnClickListener>(),
-                            classOf<Boolean>()
-                        )
-                        addUsingField {
-                            type(classOf<Int>())
-                        }
-                        usingNumbers(android.R.id.button3)
-                    }
-                }.apply {
-                    checkDataList("setButton")
-
-                    single().className.toClass().resolve().apply {
+                val target = runCatching { single() }.getOrNull()
+                if (target == null) {
+                    YLog.error("EnableAlwaysAllowAppStartDialog -> setButton not found")
+                    return
+                }
+                target.className.toClass().resolve().apply {
                         firstMethod {
-                            name = single().methodName
+                            name = target.methodName
                             parameters(
                                 Int::class,
                                 DialogInterface.OnClickListener::class,
@@ -79,7 +75,6 @@ class EnableAlwaysAllowAppStartDialog(val dexKitBridge: DexKitBridge) : YukiBase
                                 if (resId == allow30Id) firstArg().set(alwaysAllowId)
                             }
                         }
-                    }
                 }
             }
         }
