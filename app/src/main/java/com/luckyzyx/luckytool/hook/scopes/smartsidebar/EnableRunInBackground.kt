@@ -21,29 +21,61 @@ object EnableRunInBackground : YukiBaseHooker() {
     override fun onHook() {
         val osCode = getOSVersionCode
 
+        /**
+         * ColorOS 17 (Android 17) 起智能侧边栏把 AbsTool 的抽象方法整体混淆了：
+         * b()=key, c()=type, e()=图标资源, f()=名称资源(构造里被 context.getString() 使用),
+         * k()=handle, m()=isToolAvailable
+         * 旧版本仍然是 getIconRes / getNameRes / handle / isToolAvailable
+         */
+        val isC17 = appInfo.versionCode >= 170000000
+
         val targetTool = VariousClass(
             "com.oplus.smartsidebar.panelview.edgepanel.data.entrybeans.models.tools.BackgroundRunTool", //C15-
             "com.oplus.smartsidebar.panelview.edgepanel.data.entrybeans.models.tools.GTModelTool", //C16
-            "com.oplus.smartsidebar.panelview.edgepanel.data.entrybeans.models.tools.CleanStorageTool" //C16.1
+            "com.oplus.smartsidebar.panelview.edgepanel.data.entrybeans.models.tools.CleanStorageTool" //C16.1+
         ).toClass()
 
-        //Source BackgroundRunTool or GTModelTool
+        //Source BackgroundRunTool or GTModelTool or CleanStorageTool
         targetTool.resolve().apply {
             if (targetTool.simpleName != "BackgroundRunTool") {
-                firstMethod { name = "getIconRes" }.intercept {
-                    val context = firstField { type = Context::class; superclass() }.of(instance)
-                        .get<Context>() ?: return@intercept proceed()
-                    context.injectModuleResources()
-                    R.drawable.background_run
-                }
-                firstMethod { name = "getNameRes" }.intercept {
-                    val context = firstField { type = Context::class; superclass() }.of(instance)
-                        .get<Context>() ?: return@intercept proceed()
-                    context.injectModuleResources()
-                    R.string.run_in_background
+                if (isC17) {
+                    firstMethodOrNull {
+                        name = "f";emptyParameters();returnType = Int::class
+                    }?.intercept {
+                        val context = firstField { type = Context::class; superclass() }.of(instance)
+                            .get<Context>() ?: return@intercept proceed()
+                        context.injectModuleResources()
+                        R.string.run_in_background
+                    }
+                    firstMethodOrNull {
+                        name = "e";emptyParameters();returnType = Int::class
+                    }?.intercept {
+                        val context = firstField { type = Context::class; superclass() }.of(instance)
+                            .get<Context>() ?: return@intercept proceed()
+                        context.injectModuleResources()
+                        R.drawable.background_run
+                    }
+                } else {
+                    firstMethod { name = "getIconRes" }.intercept {
+                        val context = firstField { type = Context::class; superclass() }.of(instance)
+                            .get<Context>() ?: return@intercept proceed()
+                        context.injectModuleResources()
+                        R.drawable.background_run
+                    }
+                    firstMethod { name = "getNameRes" }.intercept {
+                        val context = firstField { type = Context::class; superclass() }.of(instance)
+                            .get<Context>() ?: return@intercept proceed()
+                        context.injectModuleResources()
+                        R.string.run_in_background
+                    }
                 }
             }
-            firstMethod { name = "handle" }.hook {
+            val handleMethod = if (isC17) firstMethodOrNull {
+                name = "k";emptyParameters()
+            } else firstMethodOrNull {
+                name = "handle";emptyParameters()
+            }
+            handleMethod?.hook {
                 before {
                     if (osCode >= 34) {
                         startMirageWindow(null)
@@ -55,24 +87,32 @@ object EnableRunInBackground : YukiBaseHooker() {
                     result = null
                 }
             }
-            firstMethod { name = "isToolAvailable" }.hook {
+            val availableMethod = if (isC17) firstMethodOrNull {
+                name = "m";emptyParameters();returnType = Boolean::class
+            } else firstMethodOrNull {
+                name = "isToolAvailable";emptyParameters()
+            }
+            availableMethod?.hook {
                 intercept(true)
             }
         }
 
         //Source ToolEntryHelper
-        "com.oplus.smartsidebar.panelview.edgepanel.data.entrybeans.ToolEntryHelper".toClass()
-            .resolve().apply {
-                firstMethod { name = "loadTools" }.hook {
-                    after {
-                        val context =
-                            firstField { type = Context::class; superclass() }.of(instance)
-                                .get<Context>() ?: return@after
-                        val tool = targetTool.createInstance(context, isPublic = false)
-                        firstMethod { name = "put" }.of(instance).invoke(tool)
+        //C17 的清理存储工具默认就在工具表里，只需要改方法行为；旧版本需要手动塞进工具表
+        if (!isC17) {
+            "com.oplus.smartsidebar.panelview.edgepanel.data.entrybeans.ToolEntryHelper".toClass()
+                .resolve().apply {
+                    firstMethod { name = "loadTools" }.hook {
+                        after {
+                            val context =
+                                firstField { type = Context::class; superclass() }.of(instance)
+                                    .get<Context>() ?: return@after
+                            val tool = targetTool.createInstance(context, isPublic = false)
+                            firstMethod { name = "put" }.of(instance).invoke(tool)
+                        }
                     }
                 }
-            }
+        }
 
         //Source App
         "com.coloros.common.App".toClass().resolve().apply {

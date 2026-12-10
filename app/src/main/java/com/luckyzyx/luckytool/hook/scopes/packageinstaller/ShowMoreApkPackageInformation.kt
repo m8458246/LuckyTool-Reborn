@@ -14,19 +14,16 @@ import com.highcapable.yukihookapi.extension.kavaref.hook
 import com.highcapable.yukihookapi.extension.kavaref.toClass
 import com.highcapable.yukihookapi.hook.entity.YukiBaseHooker
 import com.luckyzyx.luckytool.hook.scopes.appdetail.ApkDetailsView
-import com.luckyzyx.luckytool.utils.DexkitUtils.checkDataList
 import com.luckyzyx.luckytool.utils.PackageUtils
 import com.luckyzyx.luckytool.utils.safeOf
 import com.oplus.util.OplusUnitConversionUtils
 import org.lsposed.lsparanoid.Obfuscate
 import org.luckypray.dexkit.DexKitBridge
-import org.luckypray.dexkit.result.MethodData
 import java.io.File
+import com.highcapable.yukihookapi.hook.log.YLog
 
 @Obfuscate
 class ShowMoreApkPackageInformation(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
-
-    lateinit var loadApkInfo: MethodData
 
     private val cacheApkInfoMap = java.util.WeakHashMap<Any, ArrayMap<String, Any>>()
     private val cacheSourceInfoMap = java.util.WeakHashMap<Any, ArrayMap<String, Any>>()
@@ -36,24 +33,11 @@ class ShowMoreApkPackageInformation(val dexKitBridge: DexKitBridge) : YukiBaseHo
         val apkInfoClazz = "com.android.packageinstaller.oplus.common.ApkInfo"
         val sourceInfoClazz = "com.android.packageinstaller.oplus.common.SourceInfo"
 
-        //Source ApkInfoView
-        dexKitBridge.findClass {
-            matcher {
-                className(apkInfoViewClazz)
-            }
-        }.apply {
-            checkDataList("ApkInfoView")
-            loadApkInfo = findMethod {
-                matcher {
-                    usingStrings("loadApkInfo")
-                }
-            }.apply {
-                checkDataList("loadApkInfo")
-            }.singleOrNull() ?: return
-        }.singleOrNull() ?: return
+        val apkInfoClass = apkInfoClazz.toClass()
+        val sourceInfoClass = sourceInfoClazz.toClass()
 
         //Source ApkInfo
-        apkInfoClazz.toClass().resolve().apply {
+        apkInfoClass.resolve().apply {
             firstConstructor { parameterCount = 7 }.hook {
                 after {
                     cacheApkInfoMap[instance] = arrayMapOf(
@@ -70,7 +54,7 @@ class ShowMoreApkPackageInformation(val dexKitBridge: DexKitBridge) : YukiBaseHo
         }
 
         //Source SourceInfo
-        sourceInfoClazz.toClass().resolve().apply {
+        sourceInfoClass.resolve().apply {
             firstConstructor { parameterCount = 4 }.hook {
                 after {
                     cacheSourceInfoMap[instance] = arrayMapOf(
@@ -84,11 +68,20 @@ class ShowMoreApkPackageInformation(val dexKitBridge: DexKitBridge) : YukiBaseHo
         }
 
         //Source ApkInfoView
+        //安装器 17 起 loadApkInfo 被混淆成 a(ApkInfo, SourceInfo, boolean, int)，
+        //所以优先按参数类型定位，旧版本仍按方法名命中
         apkInfoViewClazz.toClass().resolve().apply {
-            firstMethod {
-                name = loadApkInfo.name
-                parameterCount = loadApkInfo.paramCount
-            }.hook {
+            val loadApkInfo = firstMethodOrNull { name = "loadApkInfo" }
+                ?: firstMethodOrNull {
+                    parameters(apkInfoClass, sourceInfoClass, Boolean::class, Int::class)
+                }
+                ?: firstMethodOrNull { parameters(apkInfoClass, sourceInfoClass) }
+            if (loadApkInfo == null) {
+                YLog.error("ShowMoreApkPackageInformation ApkInfoView.loadApkInfo -> not found")
+                return
+            }
+
+            loadApkInfo.hook {
                 after {
                     val apkInfoView = instance<LinearLayout>()
                     val context = apkInfoView.context
