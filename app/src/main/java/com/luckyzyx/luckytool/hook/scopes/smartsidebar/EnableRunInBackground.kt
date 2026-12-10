@@ -21,19 +21,20 @@ object EnableRunInBackground : YukiBaseHooker() {
     override fun onHook() {
         val osCode = getOSVersionCode
 
-        /**
-         * ColorOS 17 (Android 17) 起智能侧边栏把 AbsTool 的抽象方法整体混淆了：
-         * b()=key, c()=type, e()=图标资源, f()=名称资源(构造里被 context.getString() 使用),
-         * k()=handle, m()=isToolAvailable
-         * 旧版本仍然是 getIconRes / getNameRes / handle / isToolAvailable
-         */
-        val isC17 = appInfo.versionCode >= 170000000
-
         val targetTool = VariousClass(
             "com.oplus.smartsidebar.panelview.edgepanel.data.entrybeans.models.tools.BackgroundRunTool", //C15-
             "com.oplus.smartsidebar.panelview.edgepanel.data.entrybeans.models.tools.GTModelTool", //C16
             "com.oplus.smartsidebar.panelview.edgepanel.data.entrybeans.models.tools.CleanStorageTool" //C16.1+
         ).toClass()
+
+        /**
+         * ColorOS 17 (Android 17) 起智能侧边栏把 AbsTool 的抽象方法整体混淆了：
+         * b()=key, c()=type, e()=图标资源, f()=名称资源(构造里被 context.getString() 使用),
+         * k()=handle, m()=isToolAvailable
+         * 旧版本仍然是 getIconRes / getNameRes / handle / isToolAvailable
+         * 直接看类里还有没有 getIconRes 判断，比读版本号更可靠
+         */
+        val isC17 = targetTool.declaredMethods.none { it.name == "getIconRes" }
 
         //Source BackgroundRunTool or GTModelTool or CleanStorageTool
         targetTool.resolve().apply {
