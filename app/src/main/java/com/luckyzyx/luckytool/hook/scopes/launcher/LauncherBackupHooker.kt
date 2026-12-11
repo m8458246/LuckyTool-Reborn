@@ -513,7 +513,7 @@ object LauncherBackupHooker : YukiBaseHooker() {
     /** 布局是否加载完成：ROM 里 LauncherModel.mModelLoaded 由 LoaderTransaction.commit() 置位 */
     private fun isModelLoaded(): Boolean = runCatching {
         val context = hostContext ?: return false
-        val model = launcherAppState(context)?.asResolver()?.optional().firstMethodOrNull {
+        val model = launcherAppState(context)?.asResolver()?.optional()?.firstMethodOrNull {
             name = "getModel"; superclass()
         }?.invoke() ?: return false
         model.asResolver().optional().firstMethodOrNull { name = "isModelLoaded"; superclass() }
@@ -890,7 +890,7 @@ object LauncherBackupHooker : YukiBaseHooker() {
         val context = hostContext ?: return "hidden=skip(no context)"
         val manager = protectedAppsManager(context)
         //I(String, boolean, UserHandle)：布尔参数按原始类型 boolean 找，跟 getMethod 时的语义一致
-        val method = manager?.asResolver()?.optional().firstMethodOrNull {
+        val method = manager?.asResolver()?.optional()?.firstMethodOrNull {
             parameters(String::class, java.lang.Boolean.TYPE, UserHandle::class)
             returnType = Void.TYPE
             superclass()
@@ -1034,7 +1034,7 @@ object LauncherBackupHooker : YukiBaseHooker() {
     private fun currentLauncherMode(): Int? = runCatching {
         LAUNCHER_MODE_MANAGER.toClass(launcherClassLoader()).resolve()
             .optional().firstMethodOrNull { name = "getInstance"; emptyParameters() }?.invoke()?.asResolver()
-            ?.optional().firstMethodOrNull { name = "getCurType"; superclass() }
+            ?.optional()?.firstMethodOrNull { name = "getCurType"; superclass() }
             ?.invoke() as? Int
     }.getOrElse {
         YLog.debug("$TAG 读取 launcher_mode 失败", it)

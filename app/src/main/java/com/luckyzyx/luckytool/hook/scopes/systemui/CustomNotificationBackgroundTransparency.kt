@@ -33,7 +33,7 @@ object CustomNotificationBackgroundTransparency : YukiBaseHooker() {
             customAlpha = it
         }
 
-        val isOld = NotificationBackgroundView.toClassOrNull()?.resolve()?.optional().firstMethodOrNull {
+        val isOld = NotificationBackgroundView.toClassOrNull()?.resolve()?.optional()?.firstMethodOrNull {
             name = "drawCustom"
             parameterCount = 2
         } != null

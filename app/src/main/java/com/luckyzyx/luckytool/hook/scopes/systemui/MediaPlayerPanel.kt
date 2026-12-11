@@ -57,7 +57,7 @@ object MediaPlayerPanel : YukiBaseHooker() {
             //把期望状态补推给媒体模式监听器：宿主自己只在 无媒体↔有媒体 翻转时才回调
             fun callbackWish(listener: Any?) {
                 val status = wishStatus() ?: return
-                listener?.asResolver()?.optional().firstMethodOrNull { name = "onChanged" }?.invoke(status)
+                listener?.asResolver()?.optional()?.firstMethodOrNull { name = "onChanged" }?.invoke(status)
             }
 
             //Source OplusQsMediaCarouselController（C13.0~C16）
@@ -101,7 +101,7 @@ object MediaPlayerPanel : YukiBaseHooker() {
             //容器侧的最终开关，只改参数不接管实现
             fun hookMediaPanelShown(classNames: List<String>, methodName: String) {
                 classNames.firstNotNullOfOrNull { it.toClassOrNull() }?.resolve()
-                    ?.optional().firstMethodOrNull { name = methodName }?.hook {
+                    ?.optional()?.firstMethodOrNull { name = methodName }?.hook {
                         intercept {
                             val status = wishStatus()
                             if (status != null) args[0] = status
