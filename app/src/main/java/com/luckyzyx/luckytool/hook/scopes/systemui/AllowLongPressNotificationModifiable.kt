@@ -22,7 +22,7 @@ object AllowLongPressNotificationModifiable : YukiBaseHooker() {
                 parameterCount = 1
             }.hook {
                 before {
-                    firstFieldOrNull { name = "isAppModifiable" }?.of(instance)?.set(true) ?: run {
+                    optional().firstFieldOrNull { name = "isAppModifiable" }?.of(instance)?.set(true) ?: run {
                         firstArg().get()?.asResolver()?.firstField { name = "isAppModifiable" }
                             ?.set(true)
                     }

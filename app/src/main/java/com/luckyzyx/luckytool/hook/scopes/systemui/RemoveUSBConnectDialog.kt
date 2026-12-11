@@ -18,7 +18,7 @@ object RemoveUSBConnectDialog : YukiBaseHooker() {
             "com.oplusos.systemui.notification.usb.UsbService",
             "com.oplus.systemui.usb.UsbService" //C14 C15
         ).toClass().resolve().apply {
-            (firstMethodOrNull { name = "onUsbConnected" }
+            (optional().firstMethodOrNull { name = "onUsbConnected" }
                 ?: firstMethod { name { it.contains("onUsbConnected") } }).hook {
                 before {
                     val instance = instanceOrNull ?: firstArg().get()

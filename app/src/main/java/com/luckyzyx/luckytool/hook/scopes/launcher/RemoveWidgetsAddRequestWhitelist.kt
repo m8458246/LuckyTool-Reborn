@@ -14,7 +14,7 @@ object RemoveWidgetsAddRequestWhitelist : YukiBaseHooker() {
         "com.android.launcher3.widget.WidgetControlHelper".toClassOrNull() ?: return
         //Source AddItemActivity
         "com.android.launcher3.dragndrop.AddItemActivity".toClass().resolve().apply {
-            firstMethodOrNull {
+            optional().firstMethodOrNull {
                 name = "isAllowedAddWidget"
                 parameterCount { it in 1..2 }
             }?.hook {

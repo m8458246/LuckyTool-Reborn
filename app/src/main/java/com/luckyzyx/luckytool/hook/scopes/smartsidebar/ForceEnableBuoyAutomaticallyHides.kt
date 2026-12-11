@@ -11,7 +11,7 @@ object ForceEnableBuoyAutomaticallyHides : YukiBaseHooker() {
     override fun onHook() {
         //Source EdgePanelUtils
         "com.coloros.edgepanel.utils.EdgePanelUtils".toClass().resolve().apply {
-            firstMethodOrNull { name = "isMetaDataSupportByPackage";parameterCount = 2 }?.hook {
+            optional().firstMethodOrNull { name = "isMetaDataSupportByPackage";parameterCount = 2 }?.hook {
                 after {
                     val packName = firstArg().get<String>() ?: ""
                     val key = lastArg().get<String>() ?: ""

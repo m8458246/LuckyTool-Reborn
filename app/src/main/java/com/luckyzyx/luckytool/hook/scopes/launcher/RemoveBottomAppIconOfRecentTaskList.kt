@@ -15,7 +15,7 @@ object RemoveBottomAppIconOfRecentTaskList : YukiBaseHooker() {
     override fun onHook() {
         //Source DockView
         "com.oplus.quickstep.dock.DockView".toClass().resolve().apply {
-            firstMethodOrNull { name = "setVisibilityAlpha" }?.hook {
+            optional().firstMethodOrNull { name = "setVisibilityAlpha" }?.hook {
                 after {
                     instance<View>().isVisible = false
                 }
@@ -26,7 +26,7 @@ object RemoveBottomAppIconOfRecentTaskList : YukiBaseHooker() {
                     }
                 }
             }
-            firstMethodOrNull { name = "hideDockView" }?.hook {
+            optional().firstMethodOrNull { name = "hideDockView" }?.hook {
                 before {
                     firstArg().set(true)
                 }

@@ -32,7 +32,7 @@ class HookLauncherFeature(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
             //StandardInterruptHelper.canFocusToNextPage
             "com.android.common.util.AppFeatureUtils".toClass().resolve().apply {
                 //Source OplusGridRecentsConfig isEnable
-                firstMethodOrNull {
+                optional().firstMethodOrNull {
                     name = "isSupportAutoFocusToNextPageInOverviewState"
                     parameterCount = 1
                 }?.hook {
@@ -52,7 +52,7 @@ class HookLauncherFeature(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
             //uses to overwrite the hooked value; -1 falls back to getNextPage()
             "com.oplus.quickstep.utils.RecentInterruptAnimUtilKt".toClassOrNull()?.resolve()
                 ?.apply {
-                    firstMethodOrNull {
+                    optional().firstMethodOrNull {
                         name = "computeNonInterruptFocusToNextPageTarget"
                         parameterCount = 1
                     }?.hook {
@@ -65,7 +65,7 @@ class HookLauncherFeature(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
             //-1 falls back to getNextPage()
             "com.oplus.quickstep.utils.tilecardfirst.policy.TileCardFirstInterruptFocusPolicy"
                 .toClassOrNull()?.resolve()?.apply {
-                    firstMethodOrNull {
+                    optional().firstMethodOrNull {
                         name = "resolveFocusPageFallback"
                         parameterCount = 2
                     }?.hook {
@@ -89,17 +89,17 @@ class HookLauncherFeature(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
                 firstMethod { name = "initFeature" }.hook {
                     after {
                         if (appUpdateDot) {
-                            firstFieldOrNull { name = "isSupportAppUpdateDotSwitch" }?.set(true)
+                            optional().firstFieldOrNull { name = "isSupportAppUpdateDotSwitch" }?.set(true)
                         }
                     }
                 }
                 if (disableDockerMax) {
-                    firstMethodOrNull { name = "isDockerMax5" }?.hook {
+                    optional().firstMethodOrNull { name = "isDockerMax5" }?.hook {
                         intercept(false)
                     }
                 }
                 if (allowWidget) {
-                    firstMethodOrNull { name = "isSupportWhiteListControl" }?.hook {
+                    optional().firstMethodOrNull { name = "isSupportWhiteListControl" }?.hook {
                         intercept(true)
                     }
                 }
@@ -122,7 +122,7 @@ class HookLauncherFeature(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
 
                 single().name.toClass().resolve().apply {
                     if (appUpdateDot) {
-                        firstMethodOrNull { name = "isSupportAppUpdateDot" }?.hook {
+                        optional().firstMethodOrNull { name = "isSupportAppUpdateDot" }?.hook {
                             intercept(true)
                         }
                     }

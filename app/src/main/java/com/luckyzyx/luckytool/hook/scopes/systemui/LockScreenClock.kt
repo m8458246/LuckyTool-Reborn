@@ -96,7 +96,7 @@ object LockScreenClock : YukiBaseHooker() {
                                 .get<View>()?.isVisible = false
                         }
                     }
-                    firstMethodOrNull { name = "updateLockScreenMode" }?.hook {
+                    optional().firstMethodOrNull { name = "updateLockScreenMode" }?.hook {
                         after {
                             firstField { name = "mSmallClockFrame" }.of(instance)
                                 .get<View>()?.isVisible = false
@@ -144,7 +144,7 @@ object LockScreenClock : YukiBaseHooker() {
                         }
                     }
                 }
-                (firstMethodOrNull { name = "updateKeyguardLandClock" }
+                (optional().firstMethodOrNull { name = "updateKeyguardLandClock" }
                     ?: firstMethod { name { it.contains("updateKeyguardLandClock") } }).hook {
                     after {
                         if (isCenter) instance<ViewGroup>().setPadding(0, 20.dp, 0, 0)
@@ -260,7 +260,7 @@ object LockScreenClock : YukiBaseHooker() {
                         }
                     }
                 }
-                (firstMethodOrNull { name = "setTextFont" }
+                (optional().firstMethodOrNull { name = "setTextFont" }
                     ?: firstMethod { name { it.contains("setTextFont") } }).hook {
                     if (userTypeface) intercept()
                 }
@@ -279,7 +279,7 @@ object LockScreenClock : YukiBaseHooker() {
                             }
                     }
                 }
-                val locateTime = firstMethodOrNull {
+                val locateTime = optional().firstMethodOrNull {
                     parameters { it.contains(timeInfoClazz) }
                     parameterCount = 3
                 }

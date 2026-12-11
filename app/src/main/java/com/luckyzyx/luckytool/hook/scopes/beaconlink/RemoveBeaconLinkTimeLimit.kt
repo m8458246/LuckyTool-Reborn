@@ -39,7 +39,7 @@ class RemoveBeaconLinkTimeLimit(val dexKitBridge: DexKitBridge) : YukiBaseHooker
             checkDataList("IDs")
 
             single().name.toClass().resolve().apply {
-                firstMethodOrNull {
+                optional().firstMethodOrNull {
                     parameters(String::class)
                     returnType = Boolean::class
                 }?.hook {

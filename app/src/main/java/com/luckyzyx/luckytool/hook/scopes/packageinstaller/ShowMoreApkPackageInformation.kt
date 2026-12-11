@@ -71,11 +71,11 @@ class ShowMoreApkPackageInformation(val dexKitBridge: DexKitBridge) : YukiBaseHo
         //安装器 17 起 loadApkInfo 被混淆成 a(ApkInfo, SourceInfo, boolean, int)，
         //所以优先按参数类型定位，旧版本仍按方法名命中
         apkInfoViewClazz.toClass().resolve().apply {
-            val loadApkInfo = firstMethodOrNull { name = "loadApkInfo" }
-                ?: firstMethodOrNull {
+            val loadApkInfo = optional().firstMethodOrNull { name = "loadApkInfo" }
+                ?: optional().firstMethodOrNull {
                     parameters(apkInfoClass, sourceInfoClass, Boolean::class, Int::class)
                 }
-                ?: firstMethodOrNull { parameters(apkInfoClass, sourceInfoClass) }
+                ?: optional().firstMethodOrNull { parameters(apkInfoClass, sourceInfoClass) }
             if (loadApkInfo == null) {
                 YLog.error("ShowMoreApkPackageInformation ApkInfoView.loadApkInfo -> not found")
                 return

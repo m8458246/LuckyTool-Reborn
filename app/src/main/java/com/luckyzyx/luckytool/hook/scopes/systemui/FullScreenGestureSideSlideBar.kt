@@ -33,7 +33,7 @@ object FullScreenGestureSideSlideBar : YukiBaseHooker() {
             firstMethod { name = "onDraw";parameterCount = 1 }.hook {
                 if (removeView) intercept()
             }
-            (firstMethodOrNull { name = "initPaint" } ?: firstConstructor()).hook {
+            (optional().firstMethodOrNull { name = "initPaint" } ?: firstConstructor()).hook {
                 after {
                     if (!removeBackground) return@after
                     firstField {

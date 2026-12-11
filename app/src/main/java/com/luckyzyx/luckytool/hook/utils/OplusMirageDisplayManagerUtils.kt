@@ -23,7 +23,7 @@ class OplusMirageDisplayManagerUtils(val classLoader: ClassLoader?) {
 
     //释放后台串流的虚拟屏（后台挂起恢复时用）
     fun releaseVirtualDisplay(instance: Any, displayId: Int) {
-        instance.asResolver().firstMethodOrNull {
+        instance.asResolver().optional().firstMethodOrNull {
             name = "releaseVirtualDisplayDevice";parameterCount = 1
         }?.invoke<Any?>(displayId)
     }

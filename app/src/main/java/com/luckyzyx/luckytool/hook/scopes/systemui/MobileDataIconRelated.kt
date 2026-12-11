@@ -146,7 +146,7 @@ object MobileDataIconRelated : YukiBaseHooker() {
             //Source OplusStatusBarSignalPolicy
             "com.oplus.systemui.statusbar.phone.signal.OplusStatusBarSignalPolicy".toClass()
                 .resolve().apply {
-                    (firstMethodOrNull {
+                    (optional().firstMethodOrNull {
                         name = "updateSlotIconVisibility"
                         parameterCount { it in 3..4 }
                     } ?: firstMethod {
@@ -233,7 +233,7 @@ object MobileDataIconRelated : YukiBaseHooker() {
                 firstMethod { name = "setNoSims"; parameterCount = 3 }.hook {
                     after {
                         if (!hideNoSS) return@after
-                        val iconController = firstMethodOrNull { name = "getIconController" }
+                        val iconController = optional().firstMethodOrNull { name = "getIconController" }
                             ?.of(instance)?.invoke() ?: firstField { name = "iconController" }
                             .of(instance).get() ?: return@after
                         val slotNoSim =
@@ -241,7 +241,7 @@ object MobileDataIconRelated : YukiBaseHooker() {
                         iconController.asResolver().apply {
                             firstMethod {
                                 name = "setIconVisibility"
-                                firstMethodOrNull { name = "setIconVisibility" } ?: superclass()
+                                optional().firstMethodOrNull { name = "setIconVisibility" } ?: superclass()
                             }.invoke(slotNoSim, false)
                         }
                     }

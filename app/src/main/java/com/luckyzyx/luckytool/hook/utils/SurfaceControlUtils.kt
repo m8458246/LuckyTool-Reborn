@@ -11,7 +11,7 @@ class SurfaceControlUtils(val classLoader: ClassLoader?) {
     val clazz = "android.view.SurfaceControl".toClass(classLoader)
 
     fun isDisplayToken(): Boolean {
-        return clazz.resolve().firstMethodOrNull {
+        return clazz.resolve().optional().firstMethodOrNull {
             name = "getDynamicDisplayInfo"
             parameters(IBinder::class)
         } != null

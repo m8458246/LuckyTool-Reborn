@@ -67,7 +67,7 @@ object StatusBarBatteryView : YukiBaseHooker() {
             //Source StatBatteryMeterView
             "com.oplus.systemui.statusbar.pipeline.battery.ui.view.StatBatteryMeterView".toClass()
                 .resolve().apply {
-                    (firstMethodOrNull { name = "setTextTypeface" }
+                    (optional().firstMethodOrNull { name = "setTextTypeface" }
                         ?: firstMethod { name = "setFontTypeface" }).hook {
                         if (userTypeface) intercept()
                     }

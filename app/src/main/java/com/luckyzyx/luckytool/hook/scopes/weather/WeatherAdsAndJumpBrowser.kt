@@ -72,7 +72,7 @@ class WeatherAdsAndJumpBrowser(
                 method { name = "startBrowserForUrl" }.hookAll {
                     hookBefore(removeAds, disableJump)
                 }
-                firstMethodOrNull { name = "isBrowserSupportJump" }?.hook {
+                optional().firstMethodOrNull { name = "isBrowserSupportJump" }?.hook {
                     intercept(false)
                 }
                 firstMethod { name = "getH5StringBuffer" }.hook {

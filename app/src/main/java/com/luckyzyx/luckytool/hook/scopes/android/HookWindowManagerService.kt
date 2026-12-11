@@ -80,7 +80,7 @@ object HookWindowManagerService : YukiBaseHooker() {
 
         //Source OplusResolutionSwitchImpl
         "com.android.server.wm.OplusResolutionSwitchImpl".toClass().resolve().apply {
-            firstMethodOrNull { name = "resetDensityIfNeed" }?.hook {
+            optional().firstMethodOrNull { name = "resetDensityIfNeed" }?.hook {
                 before {
                     if (isDpi) result = null
                 }
@@ -90,7 +90,7 @@ object HookWindowManagerService : YukiBaseHooker() {
                         if (isDpi) firstArg().set(false)
                     }
                 }
-                firstMethodOrNull {
+                optional().firstMethodOrNull {
                     name = "onFakeResolutionSettingsChange"
                     parameterCount = 1
                 }?.hook {

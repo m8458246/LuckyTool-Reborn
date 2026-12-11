@@ -37,7 +37,7 @@ object LongPressAppIconOpenAppDetails : YukiBaseHooker() {
                         ?: return@after
                     val packName = intent.component?.packageName ?: intent.`package`
                     val userId =
-                        task.asResolver().firstMethodOrNull { name = "getUserId" }?.invoke<Int>()
+                        task.asResolver().optional().firstMethodOrNull { name = "getUserId" }?.invoke<Int>()
                             ?: key.asResolver().firstField { name = "userId" }.get<Int>()
                     iconView.setLongClick(packName, userId)
                     titleView.setLongClick(packName, userId)
@@ -59,7 +59,7 @@ object LongPressAppIconOpenAppDetails : YukiBaseHooker() {
                         ?: return@after
                     val packName = intent.component?.packageName ?: intent.`package`
                     val userId =
-                        task.asResolver().firstMethodOrNull { name = "getUserId" }?.invoke<Int>()
+                        task.asResolver().optional().firstMethodOrNull { name = "getUserId" }?.invoke<Int>()
                             ?: key.asResolver().firstField { name = "userId" }.get<Int>()
                     instance<View>().setLongClick(packName, userId)
                 }

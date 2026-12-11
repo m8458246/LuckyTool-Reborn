@@ -50,7 +50,7 @@ class RemoveRootDetection(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
         }.singleOrNull()
 
         when {
-            modern != null -> modern.className.toClass().resolve().firstMethodOrNull {
+            modern != null -> modern.className.toClass().resolve().optional().firstMethodOrNull {
                 name = modern.methodName
                 parameters(Context::class)
                 returnType = Boolean::class
@@ -59,7 +59,7 @@ class RemoveRootDetection(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
                 false
             }
 
-            legacy != null -> legacy.className.toClass().resolve().firstMethodOrNull {
+            legacy != null -> legacy.className.toClass().resolve().optional().firstMethodOrNull {
                 name = legacy.methodName
                 parameters(Context::class)
             }?.hook {

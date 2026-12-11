@@ -24,10 +24,10 @@ object DisableHighVolumeWarningNotifications : YukiBaseHooker() {
         ).toClass().resolve().apply {
             firstMethod { name = "start" }.hook {
                 after {
-                    val context = (firstFieldOrNull { type = Context::class }
+                    val context = (optional().firstFieldOrNull { type = Context::class }
                         ?: firstField { type = Context::class;superclass() }).of(instance)
                         .get<Context>() ?: return@after
-                    val mVolumeReceiver = (firstFieldOrNull { type = volumeReceiver }
+                    val mVolumeReceiver = (optional().firstFieldOrNull { type = volumeReceiver }
                         ?: firstField {
                             name { it.contains("VolumeReceiver", true) }
                         }).of(instance).get() ?: return@after

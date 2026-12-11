@@ -28,7 +28,7 @@ class DisableScreenshotPackageNameMd5Encrypt(val dexKitBridge: DexKitBridge) : Y
                 return
             }
             target.className.toClass().resolve().apply {
-                firstMethodOrNull {
+                optional().firstMethodOrNull {
                     name = target.methodName
                     parameterCount = target.paramCount
                 }?.hook {

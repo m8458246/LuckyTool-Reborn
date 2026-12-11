@@ -256,10 +256,10 @@ object StatusBarIconOrder : YukiBaseHooker() {
                 after { iconController = instance }
             }
             // addIconGroup 在状态栏初始化时必然被调用一次；setIcon 兜底（模块晚加载时）
-            firstMethodOrNull { name = "addIconGroup" }?.hook {
+            optional().firstMethodOrNull { name = "addIconGroup" }?.hook {
                 before { iconController = instance }
             }
-            firstMethodOrNull { name = "setIcon" }?.hook {
+            optional().firstMethodOrNull { name = "setIcon" }?.hook {
                 before { if (iconController == null) iconController = instance }
             }
         }

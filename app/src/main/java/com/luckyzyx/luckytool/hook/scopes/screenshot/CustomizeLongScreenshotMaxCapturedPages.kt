@@ -28,7 +28,7 @@ class CustomizeLongScreenshotMaxCapturedPages(val dexKitBridge: DexKitBridge) : 
                 return
             }
             target.className.toClass().resolve().apply {
-                firstMethodOrNull {
+                optional().firstMethodOrNull {
                     name = target.methodName
                     parameterCount = target.paramCount
                 }?.hook {
@@ -49,7 +49,7 @@ class CustomizeLongScreenshotMaxCapturedPages(val dexKitBridge: DexKitBridge) : 
                 return
             }
             target.className.toClass().resolve().apply {
-                firstMethodOrNull {
+                optional().firstMethodOrNull {
                     name = target.methodName
                     parameterCount = target.paramCount
                 }?.hook {

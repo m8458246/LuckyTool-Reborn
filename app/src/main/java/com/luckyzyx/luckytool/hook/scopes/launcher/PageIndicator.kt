@@ -26,7 +26,7 @@ object PageIndicator : YukiBaseHooker() {
 
         //Source OplusPageIndicator
         "com.android.launcher.pageindicators.OplusPageIndicator".toClass().resolve().apply {
-            (firstMethodOrNull { name = "dispatchDraw"; parameters(Canvas::class) }
+            (optional().firstMethodOrNull { name = "dispatchDraw"; parameters(Canvas::class) }
                 ?: firstMethod { name = "onDraw"; parameters(Canvas::class) }).hook {
                 before {
                     val view = instance<View>()

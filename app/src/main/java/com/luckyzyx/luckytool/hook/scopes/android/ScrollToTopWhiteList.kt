@@ -14,7 +14,7 @@ object ScrollToTopWhiteList : YukiBaseHooker() {
 
         //Source OplusScrollToTopRusHelper -> OplusScrollToTopSystemManager
         "com.android.server.OplusScrollToTopRusHelper".toClass().resolve().apply {
-            firstMethodOrNull { name = "isInWhiteList" }?.hook {
+            optional().firstMethodOrNull { name = "isInWhiteList" }?.hook {
                 before {
                     when (mode) {
                         "1" -> result = false

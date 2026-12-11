@@ -17,7 +17,7 @@ object DisableDuplicateFloatingWindow : YukiBaseHooker() {
         //Source ClipboardOverlayController C13
         "com.android.systemui.clipboardoverlay.ClipboardOverlayController".toClass().resolve()
             .apply {
-                firstMethodOrNull { name = "showSinglePreview" }?.hook {
+                optional().firstMethodOrNull { name = "showSinglePreview" }?.hook {
                     after {
                         firstArg().get<View>()?.isVisible = false
                         firstField { name = "mView" }.of(instance).get<View>()?.isVisible = false
@@ -29,7 +29,7 @@ object DisableDuplicateFloatingWindow : YukiBaseHooker() {
 
         //Source ClipboardOverlayView C14
         "com.android.systemui.clipboardoverlay.ClipboardOverlayView".toClass().resolve().apply {
-            firstMethodOrNull { name = "showSinglePreview" }?.hook {
+            optional().firstMethodOrNull { name = "showSinglePreview" }?.hook {
                 after {
                     firstArg().get<View>()?.isVisible = false
                     instance<View>().isVisible = false
