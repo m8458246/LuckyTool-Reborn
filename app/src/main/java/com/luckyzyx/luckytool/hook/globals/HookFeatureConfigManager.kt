@@ -44,7 +44,7 @@ class HookFeatureConfigManager(private val features: Map<String, Boolean>) : Yuk
                         if (value != null) result = value
                     }
                 }
-                optional().firstMethodOrNull {
+                optional(true).firstMethodOrNull {
                     name = "hasFeatureMap"
                     parameters(String::class, Int::class)
                     returnType = Boolean::class

@@ -15,13 +15,13 @@ object RemoveLowBatteryDialogWarning : YukiBaseHooker() {
             "com.oplusos.systemui.notification.power.OplusPowerNotificationWarnings", //C13
             "com.oplus.systemui.statusbar.notification.power.OplusPowerNotificationWarnings" //C14
         ).toClass().resolve().apply {
-            optional().firstMethodOrNull { name = "createSavePowerDialog" }?.hook {
+            optional(true).firstMethodOrNull { name = "createSavePowerDialog" }?.hook {
                 intercept()
             }
-            optional().firstMethodOrNull { name = "createSuperSavePowerDialog" }?.hook {
+            optional(true).firstMethodOrNull { name = "createSuperSavePowerDialog" }?.hook {
                 intercept()
             }
-            optional().firstMethodOrNull { name = "showLowBatteryWarning" }?.hook {
+            optional(true).firstMethodOrNull { name = "showLowBatteryWarning" }?.hook {
                 intercept(false)
             }
         }

@@ -28,7 +28,7 @@ object RemoveStatusBarBottomNetworkWarn : YukiBaseHooker() {
                 firstMethod { name = "showDeviceMonitoringDialog" }.hook {
                     if (removeMode == "1" || removeMode == "2") intercept()
                 }
-                (optional().firstMethodOrNull { name = "handleRefreshState" }
+                (optional(true).firstMethodOrNull { name = "handleRefreshState" }
                     ?: firstMethod { name { it.contains("handleRefreshState") } }).hook {
                     if (removeMode == "2") intercept()
                 }

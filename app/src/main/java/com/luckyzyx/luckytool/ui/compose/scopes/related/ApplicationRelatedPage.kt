@@ -183,8 +183,10 @@ object ApplicationRelatedPage {
         )
         switch(
             key = "disable_start_app_detail",
-            title = c.getString(R.string.disable_start_app_detail),
+            title = c.getString(R.string.disable_start_app_detail) + " (x)",
             summary = c.getString(R.string.disable_start_app_detail_summary),
+            // (x) ColorOS 17 失效：checkCommon 的 DexKit 查询为空，无法定位计数方法
+            enabled = false,
         )
         switch(
             key = "skip_apk_scan",
@@ -193,13 +195,17 @@ object ApplicationRelatedPage {
         )
         switch(
             key = "allow_downgrade_install",
-            title = c.getString(R.string.allow_downgrade_install),
+            title = c.getString(R.string.allow_downgrade_install) + " (x)",
             summary = c.getString(R.string.allow_downgrade_install_summary),
+            // (x) ColorOS 17 失效：parseReplaceInstall / preSafeInstall 无法定位
+            enabled = false,
         )
         switch(
             key = "remove_install_ads",
-            title = c.getString(R.string.remove_install_ads),
+            title = c.getString(R.string.remove_install_ads) + " (x)",
             summary = c.getString(R.string.remove_install_ads_summary),
+            // (x) ColorOS 17 失效：InstallAppProgress.initView 的 DexKit 查询为空
+            enabled = false,
         )
         switch(
             key = "auto_click_install_button",

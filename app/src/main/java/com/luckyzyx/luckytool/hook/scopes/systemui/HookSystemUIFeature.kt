@@ -67,7 +67,7 @@ class HookSystemUIFeature(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
             //Source FeatureOption
             "com.oplusos.systemui.common.feature.FeatureOption".toClass().resolve().apply {
                 //C13 C14
-                optional().firstMethodOrNull { name = "isOplusVolumeKeyInRight" }?.hook {
+                optional(true).firstMethodOrNull { name = "isOplusVolumeKeyInRight" }?.hook {
                     before {
                         when (volumePosition) {
                             "1" -> result = false
@@ -76,14 +76,14 @@ class HookSystemUIFeature(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
                     }
                 }
                 //C13
-                optional().firstMethodOrNull { name = "isSupportShowWattage" }?.hook {
+                optional(true).firstMethodOrNull { name = "isSupportShowWattage" }?.hook {
                     if (warpCharge == "2" && showWattage) {
                         intercept(true)
                     }
                 }
                 //C12 C13
                 if (SDK == A13) {
-                    optional().firstMethodOrNull { name = "isUseWarpCharge" }?.hook {
+                    optional(true).firstMethodOrNull { name = "isUseWarpCharge" }?.hook {
                         before {
                             when (warpCharge) {
                                 "1" -> result = true
@@ -93,14 +93,14 @@ class HookSystemUIFeature(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
                     }
                 }
                 //C13 C14
-                optional().firstMethodOrNull { name = "isSupportMyDevice" }?.hook {
+                optional(true).firstMethodOrNull { name = "isSupportMyDevice" }?.hook {
                     if (removeMyDevice) {
                         intercept(false)
                     }
                 }
                 //C12
                 if (SDK < A13) {
-                    optional().firstMethodOrNull { name = "isSupportLandClock" }?.hook {
+                    optional(true).firstMethodOrNull { name = "isSupportLandClock" }?.hook {
                         if (forceDisplayClockStyle) {
                             intercept(true)
                         }
@@ -154,7 +154,7 @@ class HookSystemUIFeature(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
 
             //Source FlavorOneFeatureOption
             "com.oplusos.systemui.common.feature.FlavorOneFeatureOption".toClass().resolve().apply {
-                optional().firstMethodOrNull { name = "isSupportSearch" }?.hook {
+                optional(true).firstMethodOrNull { name = "isSupportSearch" }?.hook {
                     before {
                         when (searchBtnMode) {
                             "1" -> result = true
@@ -163,13 +163,13 @@ class HookSystemUIFeature(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
                     }
                 }
                 //C14 Realme
-                optional().firstMethodOrNull { name = "isShowChargingWattage" }?.hook {
+                optional(true).firstMethodOrNull { name = "isShowChargingWattage" }?.hook {
                     if (showWattage) {
                         intercept(true)
                     }
                 }
                 //C13.1 C14.0
-                optional().firstMethodOrNull { name = "isFlavorOneMultiMediaDevice" }?.hook {
+                optional(true).firstMethodOrNull { name = "isFlavorOneMultiMediaDevice" }?.hook {
                     if (specificVolume) {
                         intercept(true)
                     }
@@ -190,7 +190,7 @@ class HookSystemUIFeature(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
 
             //Source VolumeFeatureOption
             "com.oplusos.systemui.common.feature.VolumeFeatureOption".toClass().resolve().apply {
-                optional().firstMethodOrNull { name = "isVolumeBlurDisabled" }?.hook {
+                optional(true).firstMethodOrNull { name = "isVolumeBlurDisabled" }?.hook {
                     if (volumeBlur > -1) {
                         intercept(false)
                     }
@@ -208,7 +208,7 @@ class HookSystemUIFeature(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
 
             //Source QSFeatureOption
             "com.oplusos.systemui.common.feature.QSFeatureOption".toClass().resolve().apply {
-                optional().firstMethodOrNull { name = "isSupportVolumeSeekBar" }?.hook {
+                optional(true).firstMethodOrNull { name = "isSupportVolumeSeekBar" }?.hook {
                     when (volumnSeekbarMode) {
                         "1" -> {
                             intercept(true)

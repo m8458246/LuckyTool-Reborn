@@ -107,7 +107,7 @@ object ControlCenterDateStyle : YukiBaseHooker() {
             "com.oplusos.systemui.qs.OplusQSFooterImpl", //C13
             "com.oplus.systemui.qs.OplusQSFooterImpl" //C14
         ).toClass().resolve().apply {
-            optional().firstMethodOrNull { name = "updateQsDateView" }?.hook {
+            optional(true).firstMethodOrNull { name = "updateQsDateView" }?.hook {
                 after {
                     val res = instance<ViewGroup>().resources
                     val mTmpConstraintSet =

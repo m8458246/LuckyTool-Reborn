@@ -14,8 +14,17 @@ import org.luckypray.dexkit.DexKitBridge
 class HookLauncherFeature(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
     override fun onHook() {
         val osCode = getOSVersionCode
-        loadHooker(HookFeatureOption)
-        loadHooker(HookLauncherSettings(dexKitBridge))
+        // (x) HookFeatureOption：com.android.common.config.FeatureOption 在 ColorOS 17 已整类删除
+        //     （java.lang.ClassNotFoundException，实测 2026-12-11T11:34:32 launcher 进程）。
+        //     连带失效：enable_display_app_update_dot / remove_docker_max_number_limit /
+        //     remove_widgets_add_request_whitelist 的 FeatureOption 分支。
+        //     remove_widgets_add_request_whitelist 另有 RemoveWidgetsAddRequestWhitelist 兜底，保留；
+        //     另两项已无任何可用路径，UI 已标注 (x)。
+        // (x) HookLauncherSettings：LauncherSettingsUtils 的 DexKit 查询返回 2 个类，
+        //     .single() 抛 NonUniqueResultException（HookLauncherFeature.kt:123），
+        //     仅服务 enable_display_app_update_dot，该项已标注 (x)。
+//        loadHooker(HookFeatureOption)
+//        loadHooker(HookLauncherSettings(dexKitBridge))
         if (osCode >= 34) loadHooker(HookAppFeature)
     }
 
@@ -32,7 +41,7 @@ class HookLauncherFeature(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
             //StandardInterruptHelper.canFocusToNextPage
             "com.android.common.util.AppFeatureUtils".toClass().resolve().apply {
                 //Source OplusGridRecentsConfig isEnable
-                optional().firstMethodOrNull {
+                optional(true).firstMethodOrNull {
                     name = "isSupportAutoFocusToNextPageInOverviewState"
                     parameterCount = 1
                 }?.hook {
@@ -52,7 +61,7 @@ class HookLauncherFeature(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
             //uses to overwrite the hooked value; -1 falls back to getNextPage()
             "com.oplus.quickstep.utils.RecentInterruptAnimUtilKt".toClassOrNull()?.resolve()
                 ?.apply {
-                    optional().firstMethodOrNull {
+                    optional(true).firstMethodOrNull {
                         name = "computeNonInterruptFocusToNextPageTarget"
                         parameterCount = 1
                     }?.hook {
@@ -65,7 +74,7 @@ class HookLauncherFeature(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
             //-1 falls back to getNextPage()
             "com.oplus.quickstep.utils.tilecardfirst.policy.TileCardFirstInterruptFocusPolicy"
                 .toClassOrNull()?.resolve()?.apply {
-                    optional().firstMethodOrNull {
+                    optional(true).firstMethodOrNull {
                         name = "resolveFocusPageFallback"
                         parameterCount = 2
                     }?.hook {
@@ -89,17 +98,17 @@ class HookLauncherFeature(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
                 firstMethod { name = "initFeature" }.hook {
                     after {
                         if (appUpdateDot) {
-                            optional().firstFieldOrNull { name = "isSupportAppUpdateDotSwitch" }?.set(true)
+                            optional(true).firstFieldOrNull { name = "isSupportAppUpdateDotSwitch" }?.set(true)
                         }
                     }
                 }
                 if (disableDockerMax) {
-                    optional().firstMethodOrNull { name = "isDockerMax5" }?.hook {
+                    optional(true).firstMethodOrNull { name = "isDockerMax5" }?.hook {
                         intercept(false)
                     }
                 }
                 if (allowWidget) {
-                    optional().firstMethodOrNull { name = "isSupportWhiteListControl" }?.hook {
+                    optional(true).firstMethodOrNull { name = "isSupportWhiteListControl" }?.hook {
                         intercept(true)
                     }
                 }
@@ -122,7 +131,7 @@ class HookLauncherFeature(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
 
                 single().name.toClass().resolve().apply {
                     if (appUpdateDot) {
-                        optional().firstMethodOrNull { name = "isSupportAppUpdateDot" }?.hook {
+                        optional(true).firstMethodOrNull { name = "isSupportAppUpdateDot" }?.hook {
                             intercept(true)
                         }
                     }

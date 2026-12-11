@@ -14,7 +14,7 @@ class QSFeatureOptionUtils(val classLoader: ClassLoader?) {
     }
 
     fun isSupportVolumeSeekBar(): Boolean {
-        return clazz?.resolve()?.optional()?.firstMethodOrNull { name = "isSupportVolumeSeekBar" }
+        return clazz?.resolve()?.optional(true)?.firstMethodOrNull { name = "isSupportVolumeSeekBar" }
             ?.of(getInstance())?.invoke<Boolean>() ?: false
     }
 }

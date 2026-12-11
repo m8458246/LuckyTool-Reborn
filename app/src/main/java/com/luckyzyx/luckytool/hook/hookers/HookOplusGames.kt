@@ -46,9 +46,12 @@ object HookOplusGames : YukiBaseHooker() {
                 loadHooker(RemoveStartupAnimation(dexKitBridge))
             }
             //启用赛事支持模式
-            if (preferences(ModulePrefs).getBoolean("enable_support_competition_mode", false)) {
-                loadHooker(EnableSupportCompetitionMode(dexKitBridge))
-            }
+            // (x) ColorOS 17 失效：CompetitionModeManager 类与 isSupportCompetitionMode 方法都不存在，
+            //     DexKit 两个查询均空（EnableSupportCompetitionMode.kt:40，NoResultException）。
+            //     字符串 isSupportCompetitionMode 在 com.oplus.games 里一个都不剩，功能已整体搬走。
+//            if (preferences(ModulePrefs).getBoolean("enable_support_competition_mode", false)) {
+//                loadHooker(EnableSupportCompetitionMode(dexKitBridge))
+//            }
             //移除赛事模式音效
             if (preferences(ModulePrefs).getBoolean("remove_competition_mode_sound", false)) {
                 loadHooker(CompetitionModeSound(dexKitBridge))
@@ -70,17 +73,22 @@ object HookOplusGames : YukiBaseHooker() {
             loadHooker(EnableDeveloperPage)
         }
         //启用X模式
-        if (preferences(ModulePrefs).getBoolean("enable_x_mode_feature", false)) {
-            loadHooker(EnableXModeFeature)
-        }
+        // (x) ColorOS 17 失效：VariousClass[CoolingBackClipHelper, CoolingBackClipFeature] 两个类都不存在
+        //     （NoClassDefFoundError，EnableXModeFeature.kt:17）。C17 拆成 backclip.CoolingBackClipRealmeFeature
+        //     与 backclip.a，但其中 l(Continuation) 的能力判定点未能确证，为避免 hook 错方法已整体停用。
+//        if (preferences(ModulePrefs).getBoolean("enable_x_mode_feature", false)) {
+//            loadHooker(EnableXModeFeature)
+//        }
         //移除部分VIP限制
         if (preferences(ModulePrefs).getBoolean("remove_some_vip_limit", false)) {
             loadHooker(RemoveSomeVipLimit)
         }
         //移除游戏助手温度检测
-        if (preferences(ModulePrefs).getBoolean("remove_game_assistant_temperature_detection", false)) {
-            loadHooker(RemoveGameAssistantTemperatureDetection)
-        }
+        // (x) ColorOS 17 失效：business.module.perfmode.CoolingBubbleTipsHelper 外层类已删除
+        //     （只剩 $xxx$1 内部类，ClassNotFoundException，RemoveGameAssistantTemperatureDetection.kt:12）。
+//        if (preferences(ModulePrefs).getBoolean("remove_game_assistant_temperature_detection", false)) {
+//            loadHooker(RemoveGameAssistantTemperatureDetection)
+//        }
         //自定义弹幕通知白名单
         loadHooker(CustomBarrageNotificationWhitelist)
         //移除游戏助手工具推荐卡片

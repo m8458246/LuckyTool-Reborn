@@ -35,7 +35,13 @@ object HookPackageInstaller : YukiBaseHooker() {
             loadHooker(HookOplusPackageInstallerActivity(dexKitBridge))
 
             //Source InstallAppProgress
-            loadHooker(HookInstallAppProgress(dexKitBridge))
+            // (x) ColorOS 17 失效：InstallAppProgress.initView 的 DexKit 查询
+            //（paramCount(0) + void + caller onCreate + source_info/type_channel_title/type_channel_tips）
+            // 返回空，checkDataList 抛 NoResultException。initView 同时是 hookRemoveAds 与
+            // onPackageInstalled(addCaller{initView.name}) 的前提，缺失后本 hooker 两项功能均无法工作。
+            // 对应 UI：移除安装广告 remove_install_ads 已标注 (x)；自动点击安装按钮另由
+            // HookOplusPackageInstallerActivity.startInstallConfirm 实现，保留。
+//            loadHooker(HookInstallAppProgress(dexKitBridge))
 
             //Source UninstallerActivity
             loadHooker(HookUninstallerActivity(dexKitBridge))
@@ -44,9 +50,13 @@ object HookPackageInstaller : YukiBaseHooker() {
             loadHooker(HookOPlusUninstallAppProgress(dexKitBridge))
 
             //禁止启动AppDetail
-            if (preferences(ModulePrefs).getBoolean("disable_start_app_detail", false)) {
-                loadHooker(DisableStartAppDetail(dexKitBridge))
-            }
+            // (x) ColorOS 17 失效：checkCommon 的 DexKit 查询（returnType Int +
+            // count_canceled_by_app_detail + com.oplus.appdetail）返回空，checkDataList 抛异常。
+            // C17 里 count_canceled_by_app_detail 分散在 5 个方法（InstallStart:298、
+            // OPlusPackageInstallerActivity:4115、n9:59、x5:79、x5:599），无法确定唯一目标。
+//            if (preferences(ModulePrefs).getBoolean("disable_start_app_detail", false)) {
+//                loadHooker(DisableStartAppDetail(dexKitBridge))
+//            }
             //修复App安装页面底部按钮异常
             if (preferences(ModulePrefs).getBoolean("fix_install_button_display_exception", false)) {
                 loadHooker(FixInstallButtonDisplayException)

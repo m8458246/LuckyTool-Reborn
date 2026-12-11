@@ -233,12 +233,16 @@ object OplusGamesPage {
         }
         switch(
             key = "remove_game_assistant_temperature_detection",
-            title = c.getString(R.string.remove_game_assistant_temperature_detection),
+            title = c.getString(R.string.remove_game_assistant_temperature_detection) + " (x)",
             summary = c.getString(R.string.remove_game_assistant_temperature_detection_summary),
+            // (x) ColorOS 17 失效：CoolingBubbleTipsHelper 外层类已删除
+            enabled = false,
         )
         switch(
             key = "enable_support_competition_mode",
-            title = c.getString(R.string.enable_support_competition_mode),
+            title = c.getString(R.string.enable_support_competition_mode) + " (x)",
+            // (x) ColorOS 17 失效：CompetitionModeManager / isSupportCompetitionMode 均已不存在
+            enabled = false,
         )
         switch(
             key = "remove_competition_mode_sound",
@@ -246,7 +250,9 @@ object OplusGamesPage {
         )
         switch(
             key = "enable_x_mode_feature",
-            title = c.getString(R.string.enable_x_mode_feature),
+            title = c.getString(R.string.enable_x_mode_feature) + " (x)",
+            // (x) ColorOS 17 失效：CoolingBackClipHelper / CoolingBackClipFeature 两个类都不存在
+            enabled = false,
         )
         if (!isNew) {
             switch(

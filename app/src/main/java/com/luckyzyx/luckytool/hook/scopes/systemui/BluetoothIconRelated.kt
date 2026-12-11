@@ -27,7 +27,7 @@ object BluetoothIconRelated : YukiBaseHooker() {
             "com.oplusos.systemui.statusbar.phone.PhoneStatusBarPolicyEx", //C13
             "com.oplus.systemui.statusbar.phone.OplusPhoneStatusBarPolicyExImpl" //C14
         ).toClass().resolve().apply {
-            optional().firstMethodOrNull { name = "updateBluetoothIcon";parameterCount = 4 }?.hook {
+            optional(true).firstMethodOrNull { name = "updateBluetoothIcon";parameterCount = 4 }?.hook {
                 before {
                     if (!isHide) return@before
                     val isBluetoothEnabled = lastArg().get<Boolean>() ?: false
@@ -41,7 +41,7 @@ object BluetoothIconRelated : YukiBaseHooker() {
                     lastArg().set(isBluetoothEnabled && isBluetoothConnected)
                 }
             } ?: run {
-                (optional().firstMethodOrNull {
+                (optional(true).firstMethodOrNull {
                     name = "updateBluetooth"
                     emptyParameters()
                 } ?: firstMethod {
@@ -50,7 +50,7 @@ object BluetoothIconRelated : YukiBaseHooker() {
                 }).hook {
                     before {
                         if (!isHide) return@before
-                        val bluetoothController = (optional().firstFieldOrNull { type = BluetoothController }
+                        val bluetoothController = (optional(true).firstFieldOrNull { type = BluetoothController }
                             ?: firstField { type = BluetoothController }).of(instance).get()
                             ?: return@before
                         val statusBarIconController = firstField { type = StatusBarIconController }

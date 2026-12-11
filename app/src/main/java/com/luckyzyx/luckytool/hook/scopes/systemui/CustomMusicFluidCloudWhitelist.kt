@@ -18,7 +18,7 @@ object CustomMusicFluidCloudWhitelist : YukiBaseHooker() {
         //Source OplusMediaRusUpdateManager
         "com.oplus.systemui.media.seedling.rus.OplusMediaRusUpdateManager".toClass().resolve()
             .apply {
-                (optional().firstMethodOrNull {
+                (optional(true).firstMethodOrNull {
                     name = "getRusWhiteList"
                     returnType = List::class
                 } ?: firstMethod {

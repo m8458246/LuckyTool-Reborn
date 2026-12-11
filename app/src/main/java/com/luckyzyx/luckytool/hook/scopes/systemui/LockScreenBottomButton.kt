@@ -76,7 +76,7 @@ object LockScreenBottomButton : YukiBaseHooker() {
             //Source KeyguardBottomAreaViewBinder
             "com.android.systemui.keyguard.ui.binder.KeyguardBottomAreaViewBinder".toClass()
                 .resolve().apply {
-                    (optional().firstMethodOrNull { name = "updateButton" }
+                    (optional(true).firstMethodOrNull { name = "updateButton" }
                         ?: firstMethod { name { it.endsWith("updateButton") } }).hook {
                         before {
                             val viewModel = args.find {

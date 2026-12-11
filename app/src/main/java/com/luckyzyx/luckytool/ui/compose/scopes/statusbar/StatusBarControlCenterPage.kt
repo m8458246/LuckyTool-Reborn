@@ -284,7 +284,9 @@ object StatusBarControlCenterPage {
         )
         list(
             key = "remove_control_center_networkwarn",
-            title = c.getString(R.string.remove_control_center_networkwarn),
+            title = c.getString(R.string.remove_control_center_networkwarn) + " (x)",
+            // (x) ColorOS 17 失效：OplusQSSecurityController 整类不存在
+            enabled = false,
             entries = c.resources.getStringArray(R.array.statusbar_control_center_networkwarn_entries),
             entryValues = arrayOf("0", "1", "2"),
             default = "0",

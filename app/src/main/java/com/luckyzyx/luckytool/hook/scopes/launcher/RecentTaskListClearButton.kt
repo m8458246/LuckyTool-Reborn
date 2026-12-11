@@ -16,7 +16,7 @@ object RecentTaskListClearButton : YukiBaseHooker() {
     override fun onHook() {
         //Source OplusClearAllPanelView
         "com.oplus.quickstep.views.OplusClearAllPanelView".toClass().resolve().apply {
-            (optional().firstMethodOrNull { name = "inflateIfNeeded" }
+            (optional(true).firstMethodOrNull { name = "inflateIfNeeded" }
                 ?: firstMethod { name = "onFinishInflate" }).hook {
                 after {
                     //C17字段名被混淆(mClearAllBtn -> f30408a), 按类型获取:
@@ -27,7 +27,7 @@ object RecentTaskListClearButton : YukiBaseHooker() {
             }
             //C17 setAlpha 在 alpha>0 时会重新 setVisibility(0) 撤销隐藏
             //(C15 C16的setAlpha仅super调用不碰按钮, 此处重复隐藏无害)
-            optional().firstMethodOrNull {
+            optional(true).firstMethodOrNull {
                 name = "setAlpha"
                 parameters(Float::class)
             }?.hook {

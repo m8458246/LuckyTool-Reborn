@@ -11,7 +11,7 @@ object RemoveStorageLimit : YukiBaseHooker() {
     override fun onHook() {
         //Source ExternalStorageProvider
         "com.android.externalstorage.ExternalStorageProvider".toClass().resolve().apply {
-            optional().firstMethodOrNull { name = "shouldBlockDirectoryFromTree" }?.hook {
+            optional(true).firstMethodOrNull { name = "shouldBlockDirectoryFromTree" }?.hook {
                 intercept(false)
             }
         }

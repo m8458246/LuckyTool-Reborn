@@ -15,7 +15,7 @@ object RemovePowerMenuSOSButton : YukiBaseHooker() {
             "com.oplusos.systemui.controls.GlobalActionsUtils", //C13
             "com.oplusos.systemui.common.util.GlobalActionsUtils" //C14 C15
         ).toClass().resolve().apply {
-            optional().firstMethodOrNull { name = "isShowSosButton" }?.hook {
+            optional(true).firstMethodOrNull { name = "isShowSosButton" }?.hook {
                 intercept(false)
             }
         }

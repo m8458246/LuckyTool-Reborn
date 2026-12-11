@@ -21,7 +21,7 @@ class FlowUtils(val classLoader: ClassLoader?) {
 
     inline fun <reified T> getValue(flow: Any): T? {
         return flow.asResolver().let {
-            (it.optional().firstMethodOrNull { name = "getValue" }
+            (it.optional(true).firstMethodOrNull { name = "getValue" }
                 ?: it.firstMethod { name = "getValue" }).invoke<T>()
         }
     }

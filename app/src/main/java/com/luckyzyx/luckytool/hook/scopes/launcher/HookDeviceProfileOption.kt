@@ -64,10 +64,10 @@ object HookDeviceProfileOption : YukiBaseHooker() {
                 after {
                     if (enableFolder) {
 //                        field { name = "numFolderRows" }.get(instance).set(3)
-                        (optional().firstFieldOrNull { name = "numFolderRows" } ?: firstField {
+                        (optional(true).firstFieldOrNull { name = "numFolderRows" } ?: firstField {
                             name = "numFolderRows"; superclass()
                         }).of(instance).set(folderRow)
-                        (optional().firstFieldOrNull { name = "numFolderColumns" } ?: firstField {
+                        (optional(true).firstFieldOrNull { name = "numFolderColumns" } ?: firstField {
                             name = "numFolderColumns"; superclass()
                         }).of(instance).set(folderColumn)
                         if (syncPreview && folderColumn > 3) {
@@ -84,7 +84,7 @@ object HookDeviceProfileOption : YukiBaseHooker() {
 
         //Source FolderInfo
         "com.android.launcher3.model.data.FolderInfo".toClass().resolve().apply {
-            optional().firstMethodOrNull { name = "getPreviewRow" }?.hook {
+            optional(true).firstMethodOrNull { name = "getPreviewRow" }?.hook {
                 before {
                     if (!(enableFolder && syncPreview)) return@before
                     val spanX = firstField { name = "spanX"; superclass() }.of(instance).get<Int>()
@@ -92,7 +92,7 @@ object HookDeviceProfileOption : YukiBaseHooker() {
                     if (spanX == 1 && spanY == 1) result = folderRow
                 }
             }
-            optional().firstMethodOrNull { name = "getPreviewColumn" }?.hook {
+            optional(true).firstMethodOrNull { name = "getPreviewColumn" }?.hook {
                 before {
                     if (!(enableFolder && syncPreview)) return@before
                     val spanX = firstField { name = "spanX"; superclass() }.of(instance).get<Int>()

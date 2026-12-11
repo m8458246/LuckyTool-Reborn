@@ -126,18 +126,18 @@ object LockScreenChargingComponent : YukiBaseHooker() {
             }
 
             val ChargeUtilCLazz = ChargeUtil.toClass()
-            val hasShowWattage = ChargeUtilCLazz.resolve().optional().firstMethodOrNull {
+            val hasShowWattage = ChargeUtilCLazz.resolve().optional(true).firstMethodOrNull {
                 name = "getShowWattage"
             } != null
-            val hasTechnologyStrForFrameCharge = ChargeUtilCLazz.resolve().optional().firstMethodOrNull {
+            val hasTechnologyStrForFrameCharge = ChargeUtilCLazz.resolve().optional(true).firstMethodOrNull {
                 name = "getTechnologyStrForFrameCharge"
             } != null
-            val hasShowWattageForFrameCharge = ChargeUtilCLazz.resolve().optional().firstMethodOrNull {
+            val hasShowWattageForFrameCharge = ChargeUtilCLazz.resolve().optional(true).firstMethodOrNull {
                 name = "getShowWattageForFrameCharge"
             } != null
 
             val ChargeLevelAndLogoView = ChargeLevelAndLogoView.toClass()
-            val hasUpdateChargeTechImage = ChargeLevelAndLogoView.resolve().optional().firstMethodOrNull {
+            val hasUpdateChargeTechImage = ChargeLevelAndLogoView.resolve().optional(true).firstMethodOrNull {
                 name = "updateChargeTechImage"
             } != null
 
@@ -260,7 +260,7 @@ object LockScreenChargingComponent : YukiBaseHooker() {
 
             //Source FrameChargeLevelAndLogoView
             FrameChargeLevelAndLogoView.toClass().resolve().apply {
-                optional().firstMethodOrNull { name = "shouldShowTextLogo" }?.hook {
+                optional(true).firstMethodOrNull { name = "shouldShowTextLogo" }?.hook {
                     before {
                         result = when (textLogo) {
                             "1" -> true
@@ -360,7 +360,7 @@ object LockScreenChargingComponent : YukiBaseHooker() {
                     }
                 }
                 if (hasShowWattageForFrameCharge) {
-                    optional().firstMethodOrNull {
+                    optional(true).firstMethodOrNull {
                         name = "getShowWattageForFrameCharge"
                         parameterCount = 3
                     }?.hook {
@@ -511,7 +511,7 @@ object LockScreenChargingComponent : YukiBaseHooker() {
                         intercept(true)
                     }
                 }
-                optional().firstMethodOrNull { name = "getTechnologyStr" }?.hook {
+                optional(true).firstMethodOrNull { name = "getTechnologyStr" }?.hook {
                     before {
                         if (!showRealTech) return@before
                         val chargeInfoObserver = lastArg().get() ?: return@before
@@ -533,7 +533,7 @@ object LockScreenChargingComponent : YukiBaseHooker() {
 
             //Source OplusChargeAnimImpl
             OplusChargeAnimImpl.toClass().resolve().apply {
-                optional().firstMethodOrNull { name = "getTechnologyStr" }?.hook {
+                optional(true).firstMethodOrNull { name = "getTechnologyStr" }?.hook {
                     before {
                         if (!showRealTech) return@before
                         val chargeInfoObserver = lastArg().get() ?: return@before
@@ -769,7 +769,7 @@ object LockScreenChargingComponent : YukiBaseHooker() {
                             }
                         }
                     }
-                    optional().firstMethodOrNull { name = "isLocaleZhCN" }?.hook {
+                    optional(true).firstMethodOrNull { name = "isLocaleZhCN" }?.hook {
                         before {
                             result = when (textLogo) {
                                 "1" -> true

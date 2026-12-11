@@ -17,9 +17,9 @@ object RemoveLockScreenBottomSOSButton : YukiBaseHooker() {
             "com.oplus.systemui.keyguard.OplusEmergencyButtonControllExImpl", //C13
             "com.oplus.keyguard.OplusEmergencyButtonExImpl" //C14 C15
         ).toClass().resolve().apply {
-            optional().firstMethodOrNull { name = "disableShowEmergencyButton" }?.hook {
+            optional(true).firstMethodOrNull { name = "disableShowEmergencyButton" }?.hook {
                 intercept(true)
-            } ?: optional().firstMethodOrNull { name = "shouldUpdateEmergencyCallButton" }?.hook {
+            } ?: optional(true).firstMethodOrNull { name = "shouldUpdateEmergencyCallButton" }?.hook {
                 before {
                     firstField { name = "mEmergencyButton" }.of(instance).get<View>()
                         ?.isVisible = false

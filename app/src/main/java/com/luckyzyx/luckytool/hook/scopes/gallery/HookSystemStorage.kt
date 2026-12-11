@@ -157,7 +157,7 @@ class HookSystemStorage(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
                 checkDataList("WatermarkDevice HasselDevice", onlyOne = false)
                 forEachIndexed { _, classData ->
                     classData.name.toClass().resolve().apply {
-                        optional().firstFieldOrNull { type = Boolean::class }?.let {
+                        optional(true).firstFieldOrNull { type = Boolean::class }?.let {
                             constructor { }.hookAll {
                                 after {
                                     it.copy().of(instance).set(true)

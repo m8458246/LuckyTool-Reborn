@@ -33,7 +33,7 @@ object RemoveLauncherCardName : YukiBaseHooker() {
 
                         val card = firstField { name = "card" }.of(instance).get<View>()
                             ?: return@after
-                        card.asResolver().optional().firstMethodOrNull {
+                        card.asResolver().optional(true).firstMethodOrNull {
                             name = "setTextVisible"; superclass()
                         }?.invoke(false)
                     }

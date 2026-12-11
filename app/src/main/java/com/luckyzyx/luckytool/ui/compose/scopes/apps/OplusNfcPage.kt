@@ -19,8 +19,10 @@ object OplusNfcPage {
         val c = requireNotNull(context) { "ScopeScreen 未注入 Context" }
         switch(
             key = "scan_nfc_tag_auto_click",
-            title = c.getString(R.string.scan_nfc_tag_auto_click),
+            title = c.getString(R.string.scan_nfc_tag_auto_click) + " (x)",
             summary = c.getString(R.string.need_restart_system),
+            // (x) ColorOS 17 失效：OplusNotificationManager.showNotificationIfNeeded(4 参) 已不存在
+            enabled = false,
         )
     }
 }

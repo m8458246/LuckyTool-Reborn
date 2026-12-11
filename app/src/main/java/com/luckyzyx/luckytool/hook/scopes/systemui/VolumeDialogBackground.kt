@@ -80,7 +80,7 @@ class VolumeDialogBackground(val dexKitBridge: DexKitBridge) : YukiBaseHooker() 
 
             //Source VolumeBlurManager
             "com.oplus.systemui.volume.utils.VolumeBlurManager".toClassOrNull()?.resolve()?.apply {
-                optional().firstMethodOrNull { name = "getBackgroundBlurDrawable" }?.hook {
+                optional(true).firstMethodOrNull { name = "getBackgroundBlurDrawable" }?.hook {
                     after {
                         if (customAlpha < 0) return@after
                         val value = customAlpha * 25
@@ -138,7 +138,7 @@ class VolumeDialogBackground(val dexKitBridge: DexKitBridge) : YukiBaseHooker() 
             ).toClass()
 
             volumnDialogClazz.resolve().apply {
-                optional().firstMethodOrNull { name = "isSurrealQualityOn" }?.hook {
+                optional(true).firstMethodOrNull { name = "isSurrealQualityOn" }?.hook {
                     intercept(false)
                 }
 
@@ -153,8 +153,8 @@ class VolumeDialogBackground(val dexKitBridge: DexKitBridge) : YukiBaseHooker() 
                     }
                 }
 
-                optional().firstFieldOrNull { name = "mVerticalRowsLayerDrawableMap" }?.let {
-                    optional().firstMethodOrNull { name = "updateRowsH" }?.hook {
+                optional(true).firstFieldOrNull { name = "mVerticalRowsLayerDrawableMap" }?.let {
+                    optional(true).firstMethodOrNull { name = "updateRowsH" }?.hook {
                         before {
                             if (customAlpha < 0) return@before
                             val value = customAlpha * 25
@@ -171,11 +171,11 @@ class VolumeDialogBackground(val dexKitBridge: DexKitBridge) : YukiBaseHooker() 
                         }
                     }
                 }
-                optional().firstMethodOrNull { name = "expandPanel" }?.hook {
+                optional(true).firstMethodOrNull { name = "expandPanel" }?.hook {
                     before {
                         if (customAlpha < 0) return@before
                         val value = customAlpha * 25
-                        optional().firstFieldOrNull {
+                        optional(true).firstFieldOrNull {
                             name = "mVolumeBackgroundLayerDrawable"
                         }?.of(instance)?.get<LayerDrawable>()?.apply {
                             val blurDrawable = getDrawable(0)
@@ -213,7 +213,7 @@ class VolumeDialogBackground(val dexKitBridge: DexKitBridge) : YukiBaseHooker() 
 
             //Source VolumeBlurManager
             "com.oplus.systemui.volume.utils.VolumeBlurManager".toClassOrNull()?.resolve()?.apply {
-                optional().firstMethodOrNull { name = "getBackgroundBlurDrawable" }?.hook {
+                optional(true).firstMethodOrNull { name = "getBackgroundBlurDrawable" }?.hook {
                     after {
                         if (customAlpha < 0) return@after
                         val value = customAlpha * 25
@@ -259,11 +259,11 @@ class VolumeDialogBackground(val dexKitBridge: DexKitBridge) : YukiBaseHooker() 
                         if (customAlpha < 0) return@before
                         val value = customAlpha * 25
 
-                        (optional().firstFieldOrNull { type = dialog }?.let {
+                        (optional(true).firstFieldOrNull { type = dialog }?.let {
                             it.of(instance).get() ?: return@before
                         } ?: instance).asResolver().apply {
 
-                            optional().firstFieldOrNull {
+                            optional(true).firstFieldOrNull {
                                 name = "mVerticalRowsLayerDrawable"
                             }?.get<LayerDrawable>()?.apply {
                                 val blurDrawable = getDrawable(0)
@@ -272,7 +272,7 @@ class VolumeDialogBackground(val dexKitBridge: DexKitBridge) : YukiBaseHooker() 
                                 }
                                 getDrawable(1)?.alpha = value
                             }
-                            optional().firstFieldOrNull {
+                            optional(true).firstFieldOrNull {
                                 name = "mVolumeMoreLayerDrawable"
                             }?.get<LayerDrawable>()?.apply {
                                 val blurDrawable = getDrawable(0)
@@ -284,7 +284,7 @@ class VolumeDialogBackground(val dexKitBridge: DexKitBridge) : YukiBaseHooker() 
                                 firstField { name = "mMoreRowStreamLl" }.get<View>()
                                     ?.background?.alpha = 255 - value
                             }
-                            optional().firstFieldOrNull {
+                            optional(true).firstFieldOrNull {
                                 name = "mVolumeAppAdjustLayerDrawable"
                             }?.get<LayerDrawable>()?.apply {
                                 val blurDrawable = getDrawable(0)
@@ -293,7 +293,7 @@ class VolumeDialogBackground(val dexKitBridge: DexKitBridge) : YukiBaseHooker() 
                                 }
                                 getDrawable(1)?.alpha = value
                             }
-                            optional().firstFieldOrNull {
+                            optional(true).firstFieldOrNull {
                                 name = "mVolumeCaptionLayerDrawable"
                             }?.get<LayerDrawable>()?.apply {
                                 val blurDrawable = getDrawable(0)
@@ -302,7 +302,7 @@ class VolumeDialogBackground(val dexKitBridge: DexKitBridge) : YukiBaseHooker() 
                                 }
                                 getDrawable(1)?.alpha = value
                             }
-                            optional().firstFieldOrNull {
+                            optional(true).firstFieldOrNull {
                                 name = "mVolumeBackgroundLayerDrawable"
                             }?.get<LayerDrawable>()?.apply {
                                 val blurDrawable = getDrawable(0)
@@ -315,7 +315,7 @@ class VolumeDialogBackground(val dexKitBridge: DexKitBridge) : YukiBaseHooker() 
                                     name = "mVolumeBackgroundBlurDrawable"
                                 }.get<Drawable>()?.alpha = value
                             }
-                            optional().firstFieldOrNull {
+                            optional(true).firstFieldOrNull {
                                 name = "mVolumeBtnDrawable"
                             }?.get<Drawable>()?.apply {
                                 alpha = 255 - value
@@ -351,7 +351,7 @@ class VolumeDialogBackground(val dexKitBridge: DexKitBridge) : YukiBaseHooker() 
             ).toClass()
 
             volumnDialogClazz.resolve().apply {
-                optional().firstMethodOrNull { name = "isSurrealQualityOn" }?.hook {
+                optional(true).firstMethodOrNull { name = "isSurrealQualityOn" }?.hook {
                     intercept(false)
                 }
 
@@ -359,7 +359,7 @@ class VolumeDialogBackground(val dexKitBridge: DexKitBridge) : YukiBaseHooker() 
                     before {
                         if (customAlpha < 0) return@before
                         val value = customAlpha * 25
-                        optional().firstFieldOrNull {
+                        optional(true).firstFieldOrNull {
                             name = "mVerticalRowsLayerDrawable"
                         }?.of(instance)?.get<LayerDrawable>()?.apply {
                             val blurDrawable = getDrawable(0)
@@ -368,7 +368,7 @@ class VolumeDialogBackground(val dexKitBridge: DexKitBridge) : YukiBaseHooker() 
                             }
                             getDrawable(1)?.alpha = value
                         }
-                        optional().firstFieldOrNull {
+                        optional(true).firstFieldOrNull {
                             name = "mVolumeMoreLayerDrawable"
                         }?.of(instance)?.get<LayerDrawable>()?.apply {
                             val blurDrawable = getDrawable(0)
@@ -377,7 +377,7 @@ class VolumeDialogBackground(val dexKitBridge: DexKitBridge) : YukiBaseHooker() 
                             }
                             getDrawable(1)?.alpha = value
                         }
-                        optional().firstFieldOrNull {
+                        optional(true).firstFieldOrNull {
                             name = "mVolumeAppAdjustLayerDrawable"
                         }?.of(instance)?.get<LayerDrawable>()?.apply {
                             val blurDrawable = getDrawable(0)
@@ -386,7 +386,7 @@ class VolumeDialogBackground(val dexKitBridge: DexKitBridge) : YukiBaseHooker() 
                             }
                             getDrawable(1)?.alpha = value
                         }
-                        optional().firstFieldOrNull {
+                        optional(true).firstFieldOrNull {
                             name = "mVolumeCaptionLayerDrawable"
                         }?.of(instance)?.get<LayerDrawable>()?.apply {
                             val blurDrawable = getDrawable(0)
@@ -395,7 +395,7 @@ class VolumeDialogBackground(val dexKitBridge: DexKitBridge) : YukiBaseHooker() 
                             }
                             getDrawable(1)?.alpha = value
                         }
-                        optional().firstFieldOrNull {
+                        optional(true).firstFieldOrNull {
                             name = "mVolumeBackgroundLayerDrawable"
                         }?.of(instance)?.get<LayerDrawable>()?.apply {
                             val blurDrawable = getDrawable(0)
@@ -404,15 +404,15 @@ class VolumeDialogBackground(val dexKitBridge: DexKitBridge) : YukiBaseHooker() 
                             }
                             getDrawable(1)?.alpha = value
                         }
-                        optional().firstFieldOrNull {
+                        optional(true).firstFieldOrNull {
                             name = "mVolumeBtnDrawable"
                         }?.of(instance)?.get<Drawable>()?.apply {
                             alpha = 255 - value
                         }
                     }
                 }
-                optional().firstFieldOrNull { name = "mVerticalRowsLayerDrawableMap" }?.let {
-                    (optional().firstMethodOrNull { name = "addVerticalContainerBg" } ?: firstMethod {
+                optional(true).firstFieldOrNull { name = "mVerticalRowsLayerDrawableMap" }?.let {
+                    (optional(true).firstMethodOrNull { name = "addVerticalContainerBg" } ?: firstMethod {
                         name = "updateVolumeRowBgForSide"
                     }).hook {
                         before {
@@ -431,8 +431,8 @@ class VolumeDialogBackground(val dexKitBridge: DexKitBridge) : YukiBaseHooker() 
                         }
                     }
                 }
-                optional().firstFieldOrNull { name = "mVerticalRowsLayerDrawableMap" }?.let {
-                    optional().firstMethodOrNull { name = "updateRowsH" }?.hook {
+                optional(true).firstFieldOrNull { name = "mVerticalRowsLayerDrawableMap" }?.let {
+                    optional(true).firstMethodOrNull { name = "updateRowsH" }?.hook {
                         before {
                             if (customAlpha < 0) return@before
                             val value = customAlpha * 25
@@ -449,11 +449,11 @@ class VolumeDialogBackground(val dexKitBridge: DexKitBridge) : YukiBaseHooker() 
                         }
                     }
                 }
-                optional().firstMethodOrNull { name = "expandPanel" }?.hook {
+                optional(true).firstMethodOrNull { name = "expandPanel" }?.hook {
                     before {
                         if (customAlpha < 0) return@before
                         val value = customAlpha * 25
-                        optional().firstFieldOrNull {
+                        optional(true).firstFieldOrNull {
                             name = "mVolumeBackgroundLayerDrawable"
                         }?.of(instance)?.get<LayerDrawable>()?.apply {
                             val blurDrawable = getDrawable(0)

@@ -25,7 +25,7 @@ object RemoveRotateScreenButton : YukiBaseHooker() {
             //mKeyButtonView 在构造器内部就已赋值）。
             //C17 的 FloatingRotationButton 连构造器都没有，逻辑内联在 NavigationBarView 里，
             //所以构造器钩子必须用 OrNull：firstConstructor 匹配不到会直接抛异常。
-            if (optional().firstMethodOrNull { name = "updateDimensionResources"; emptyParameters() } != null) {
+            if (optional(true).firstMethodOrNull { name = "updateDimensionResources"; emptyParameters() } != null) {
                 firstMethod { name = "updateDimensionResources"; emptyParameters() }.hook {
                     after {
                         firstField { name = "mKeyButtonView" }.of(instance).get<View>()
@@ -33,7 +33,7 @@ object RemoveRotateScreenButton : YukiBaseHooker() {
                     }
                 }
             } else {
-                optional().firstConstructorOrNull {
+                optional(true).firstConstructorOrNull {
                     parameters { it.isNotEmpty() && it[0] == classOf<Context>() }
                 }?.hook {
                     after {

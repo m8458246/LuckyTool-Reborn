@@ -33,14 +33,14 @@ object CustomNotificationBackgroundTransparency : YukiBaseHooker() {
             customAlpha = it
         }
 
-        val isOld = NotificationBackgroundView.toClassOrNull()?.resolve()?.optional()?.firstMethodOrNull {
+        val isOld = NotificationBackgroundView.toClassOrNull()?.resolve()?.optional(true)?.firstMethodOrNull {
             name = "drawCustom"
             parameterCount = 2
         } != null
 
         //Source OplusNotificationBackgroundView
         if (!isOld) OplusNotificationBackgroundView.toClass().resolve().apply {
-            (optional().firstMethodOrNull { name = "drawRegionBlur";parameterCount = 2 }
+            (optional(true).firstMethodOrNull { name = "drawRegionBlur";parameterCount = 2 }
                 ?: firstMethod { method { name = "draw";parameterCount = 2 } }).hook {
                 before {
                     if (customAlpha < 0) return@before
@@ -62,7 +62,7 @@ object CustomNotificationBackgroundTransparency : YukiBaseHooker() {
                     modifyNotifyPanelAlpha(instance(), lastArg().get<Drawable>())
                 }
             }
-            optional().firstMethodOrNull { name = "drawCustom";parameterCount = 2 }?.hook {
+            optional(true).firstMethodOrNull { name = "drawCustom";parameterCount = 2 }?.hook {
                 before {
                     modifyNotifyPanelAlpha(instance(), lastArg().get<Drawable>())
                 }

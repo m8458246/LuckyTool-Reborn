@@ -24,7 +24,7 @@ object ForceEnableScreenOffMusicSupport : YukiBaseHooker() {
             "com.oplus.systemui.keyguard.OplusBlackScreenGestureControllExImpl", //C13
             "com.oplus.systemui.keyguard.gesture.OplusBlackScreenGestureControllExImpl" //C14
         ).toClass().resolve().apply {
-            (optional().firstMethodOrNull { name = "resetAodMediaSupportConfig" }
+            (optional(true).firstMethodOrNull { name = "resetAodMediaSupportConfig" }
                 ?: firstMethod { name = "init" }).hook {
                 after {
                     val context = firstField { name = "mContext" }.of(instance).get<Context>()

@@ -12,7 +12,7 @@ object Enable15DayWeatherExpandList : YukiBaseHooker() {
     override fun onHook() {
         //Source FutureDayWeatherItem
         "com.oplus.weather.main.view.itemview.FutureDayWeatherItem".toClass().resolve().apply {
-            optional().firstFieldOrNull { name = "isAllow15DayExpand";type = Boolean::class } ?: return@apply
+            optional(true).firstFieldOrNull { name = "isAllow15DayExpand";type = Boolean::class } ?: return@apply
             constructor {
                 parameters { it.contains(classOf<Boolean>()) }
             }.hookAll {

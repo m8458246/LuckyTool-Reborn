@@ -146,7 +146,7 @@ object MirageHangUpState {
         if (obj == null) return null
         PKG_NAME_FIELDS.forEach { fieldName ->
             val value = runCatching {
-                obj.asResolver().optional().firstFieldOrNull { name = fieldName;superclass() }?.get<String>()
+                obj.asResolver().optional(true).firstFieldOrNull { name = fieldName;superclass() }?.get<String>()
             }.getOrNull()
             if (!value.isNullOrEmpty()) return value
         }
@@ -172,7 +172,7 @@ object MirageHangUpState {
         if (!isTaskCarrier(obj.javaClass.name)) return -1
         TASK_ID_FIELDS.forEach { fieldName ->
             val value = runCatching {
-                obj.asResolver().optional().firstFieldOrNull {
+                obj.asResolver().optional(true).firstFieldOrNull {
                     name = fieldName;superclass()
                 }?.get<Int>()
             }.getOrNull()
@@ -193,7 +193,7 @@ object MirageHangUpState {
         if (obj == null) return null
         USER_ID_FIELDS.forEach { fieldName ->
             val value = runCatching {
-                obj.asResolver().optional().firstFieldOrNull {
+                obj.asResolver().optional(true).firstFieldOrNull {
                     name = fieldName;superclass()
                 }?.get<Int>()
             }.getOrNull()
@@ -244,10 +244,10 @@ object MirageHangUpUtils {
         if (task == null) return false
         val ext = runCatching {
             val wrapper = task.asResolver()
-                .optional().firstMethodOrNull { name = "getWrapper";emptyParameters() }
+                .optional(true).firstMethodOrNull { name = "getWrapper";emptyParameters() }
                 ?.invoke<Any?>() ?: task
             wrapper.asResolver()
-                .optional().firstMethodOrNull { name = "getExtImpl";emptyParameters() }
+                .optional(true).firstMethodOrNull { name = "getExtImpl";emptyParameters() }
                 ?.invoke<Any?>() ?: wrapper
         }.getOrElse {
             LogUtils.e(MirageHangUpState.TAG, "keepTaskLively", "get task ext failed: " + it)
@@ -267,7 +267,7 @@ object MirageHangUpUtils {
     //逐个形态试一次，命中的形态才真正调用
     private fun invokeLivelyFlag(ext: Any, methodName: String, task: Any, enabled: Boolean): Boolean {
         val booleanMethod = runCatching {
-            ext.asResolver().optional().firstMethodOrNull {
+            ext.asResolver().optional(true).firstMethodOrNull {
                 name = methodName;parameterCount = 1
                 parameters { types ->
                     types[0] == Boolean::class.javaPrimitiveType || types[0] == Boolean::class.javaObjectType
@@ -281,7 +281,7 @@ object MirageHangUpUtils {
                 }.isSuccess
         }
         val intMethod = runCatching {
-            ext.asResolver().optional().firstMethodOrNull {
+            ext.asResolver().optional(true).firstMethodOrNull {
                 name = methodName;parameterCount = 1
                 parameters { types -> types[0] == Int::class.javaPrimitiveType || types[0] == Int::class.javaObjectType }
             }
@@ -294,7 +294,7 @@ object MirageHangUpUtils {
                 }.isSuccess
         }
         val taskMethod = runCatching {
-            ext.asResolver().optional().firstMethodOrNull {
+            ext.asResolver().optional(true).firstMethodOrNull {
                 name = methodName;parameterCount = 1
                 parameters { types -> types[0].isInstance(task) }
             }

@@ -26,7 +26,7 @@ class RemoveCountdownAddVirusAppWhitelist(val dexKitBridge: DexKitBridge) : Yuki
             val resolver = single().name.toClass().resolve()
             //Old version: field typed CountDownTimer directly;
             //new version: field typed com.oplus.phonemanager.common.h (extends CountDownTimer)
-            resolver.optional().firstFieldOrNull {
+            resolver.optional(true).firstFieldOrNull {
                 type { it isSubclassOf classOf<CountDownTimer>() }
             } ?: return
 

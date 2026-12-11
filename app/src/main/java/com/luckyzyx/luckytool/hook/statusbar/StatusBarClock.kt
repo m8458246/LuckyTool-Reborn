@@ -119,7 +119,7 @@ class StatusBarClock : YukiBaseHooker() {
                     }
                 }
             }
-            optional().firstMethodOrNull { name = "onMeasure" }?.hook {
+            optional(true).firstMethodOrNull { name = "onMeasure" }?.hook {
                 before {
                     val clockView = instance<TextView>().apply {
                         val clockName = safeOfNull { resources.getResourceEntryName(id) }
@@ -149,9 +149,9 @@ class StatusBarClock : YukiBaseHooker() {
                 //胶囊出现时被判成相交，官方直接把整个时钟 setVisibility(INVISIBLE)。
                 //故多排时按各行最宽重设测量宽；用户设置了最小宽度就直接用换算后的值，不再与真实宽度取大。
                 //不能用反射调父类 onMeasure：KavaRef 的 superclass() 是本类优先的包含式搜索，会命中本类自己造成递归。
-                val paddingEndField = optional().firstFieldOrNull { name = "paddingEnd" }
-                val cachedMinutesWidthField = optional().firstFieldOrNull { name = "cachedMinutesLayoutWidth" }
-                val setMeasuredDimension = optional().firstMethodOrNull {
+                val paddingEndField = optional(true).firstFieldOrNull { name = "paddingEnd" }
+                val cachedMinutesWidthField = optional(true).firstFieldOrNull { name = "cachedMinutesLayoutWidth" }
+                val setMeasuredDimension = optional(true).firstMethodOrNull {
                     name = "setMeasuredDimension"
                     superclass()
                     parameterCount = 2
@@ -171,7 +171,7 @@ class StatusBarClock : YukiBaseHooker() {
                     return textWidth + clockView.paddingStart + padEnd
                 }
 
-                optional().firstMethodOrNull { name = "onMeasure" }?.intercept {
+                optional(true).firstMethodOrNull { name = "onMeasure" }?.intercept {
                     val clockView = instanceOrNull<TextView>()
                         ?: return@intercept proceed()
                     val clockName =
@@ -206,7 +206,7 @@ class StatusBarClock : YukiBaseHooker() {
                 }
                 //流体云胶囊出现/消失时走 setHideSecBySeeding -> refreshWidth，会把上报宽度改回整串测量值；
                 //用户设置了最小宽度时在这里再写回一次，避免胶囊一出现时钟就被判成相交。
-                optional().firstMethodOrNull { name = "refreshWidth" }?.hook {
+                optional(true).firstMethodOrNull { name = "refreshWidth" }?.hook {
                     after {
                         if (customMinimumWidth <= 0) return@after
                         val targetWidth = customMinimumWidth * 10
@@ -217,7 +217,7 @@ class StatusBarClock : YukiBaseHooker() {
                         instanceOrNull<View>()?.requestLayout()
                     }
                 }
-                optional().firstMethodOrNull { name = "updateMinWidth" }?.hook {
+                optional(true).firstMethodOrNull { name = "updateMinWidth" }?.hook {
                     before {
                         firstField { name = "mShowSeconds"; superclass() }.of(instance).set(true)
                     }

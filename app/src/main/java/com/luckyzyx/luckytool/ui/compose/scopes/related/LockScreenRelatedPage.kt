@@ -62,7 +62,9 @@ object LockScreenRelatedPage {
         if (!state.getBoolean("remove_lock_screen_clock_component")) {
             list(
                 key = "lock_screen_clock_redone_mode",
-                title = c.getString(R.string.lock_screen_clock_redone_mode),
+                title = c.getString(R.string.lock_screen_clock_redone_mode) + " (x)",
+                // (x) ColorOS 17 失效：ClockViewRootModel 整类不存在
+                enabled = false,
                 entries = c.resources.getStringArray(R.array.statusbar_control_center_clock_red_one_mode_entries),
                 entryValues = arrayOf("0", "1", "2"),
                 default = "0",

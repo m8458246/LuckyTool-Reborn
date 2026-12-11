@@ -12,7 +12,7 @@ object DisableAccessibilityWarningDialog : YukiBaseHooker() {
     override fun onHook() {
         //Source FraudBehaviorDetectManager
         "com.android.server.am.FraudBehaviorDetectManager".toClass().resolve().apply {
-            optional().firstMethodOrNull {
+            optional(true).firstMethodOrNull {
                 name = "updateGlobalCloseConfigToXmlFile"
                 parameters(Boolean::class, Int::class)
             }?.hook {
@@ -21,7 +21,7 @@ object DisableAccessibilityWarningDialog : YukiBaseHooker() {
                     mConfig.asResolver().firstField { name = "enabled" }.set(false)
                 }
             }
-            optional().firstMethodOrNull {
+            optional(true).firstMethodOrNull {
                 name = "handleChangedApps"
                 parameterCount = 3
             }?.hook {

@@ -43,7 +43,7 @@ class DisplayManagerUtils(val classLoader: ClassLoader?) {
     }
 
     fun getPhysicalDisplayId(address: Any): Long? {
-        return address.asResolver().optional().firstMethodOrNull {
+        return address.asResolver().optional(true).firstMethodOrNull {
             name = "getPhysicalDisplayId"
             emptyParameters()
         }?.invoke<Long>()

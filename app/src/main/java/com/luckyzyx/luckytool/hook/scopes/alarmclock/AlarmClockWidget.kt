@@ -83,12 +83,12 @@ class AlarmClockWidget(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
             return
         }
         when {
-            onePlusWidget.optional().firstMethodOrNull {
+            onePlusWidget.optional(true).firstMethodOrNull {
                 parameters(String::class, String::class)
                 returnType = CharSequence::class
             } != null -> loadHooker(AlarmClock12)
 
-            onePlusWidget.optional().firstMethodOrNull {
+            onePlusWidget.optional(true).firstMethodOrNull {
                 returnType = RemoteViews::class
             } != null -> loadHooker(AlarmClock130(dexKitBridge))
         }

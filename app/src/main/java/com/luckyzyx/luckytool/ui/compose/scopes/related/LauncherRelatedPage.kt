@@ -175,7 +175,9 @@ object LauncherRelatedPage {
         if (osCode >= 30) {
             switch(
                 key = "force_enable_recent_task_memory_display",
-                title = c.getString(R.string.force_enable_recent_task_memory_display),
+                title = c.getString(R.string.force_enable_recent_task_memory_display) + " (x)",
+                // (x) ColorOS 17 失效：needMemoryDetail 的 DexKit 查询为空
+                enabled = false,
             )
         }
         if (osCode >= 34) {
@@ -186,7 +188,9 @@ object LauncherRelatedPage {
         }
         switch(
             key = "long_press_app_icon_open_app_details",
-            title = c.getString(R.string.long_press_app_icon_open_app_details),
+            title = c.getString(R.string.long_press_app_icon_open_app_details) + " (x)",
+            // (x) ColorOS 17 失效：com.android.quickstep.views.OplusTaskViewImpl 整类不存在
+            enabled = false,
         )
         switch(
             key = "remove_bottom_app_icon_of_recent_task_list",
@@ -202,7 +206,9 @@ object LauncherRelatedPage {
         )
         switch(
             key = "allow_locking_unlocking_of_excluded_activity",
-            title = c.getString(R.string.allow_locking_unlocking_of_excluded_activity),
+            title = c.getString(R.string.allow_locking_unlocking_of_excluded_activity) + " (x)",
+            // (x) ColorOS 17 失效：com.oplus.quickstep.applock.OplusLockManager 整类不存在
+            enabled = false,
         )
         list(
             key = "custom_app_floating_window_display_mode",
@@ -289,8 +295,10 @@ object LauncherRelatedPage {
         }
         switch(
             key = "remove_docker_max_number_limit",
-            title = c.getString(R.string.remove_docker_max_number_limit),
+            title = c.getString(R.string.remove_docker_max_number_limit) + " (x)",
             summary = c.getString(R.string.remove_docker_max_number_limit_summary),
+            // (x) ColorOS 17 失效：FeatureOption 整类删除，且 RemoveDockerMaxNumberLimit 要求 osCode >= 38
+            enabled = false,
         )
         switch(
             key = "launcher_layout_enable",

@@ -32,7 +32,7 @@ class RemoveControlCenterTileCountLimit(val dexKitBridge: DexKitBridge) : YukiBa
             //Source OplusSeparateQSCustomizer
             "com.oplus.systemui.plugins.qs.customize.OplusSeparateQSCustomizer".toClass().resolve()
                 .apply {
-                    (optional().firstMethodOrNull { name = "handleCheckLimitCount" }
+                    (optional(true).firstMethodOrNull { name = "handleCheckLimitCount" }
                         ?: firstMethod { name { it.contains("handleCheckLimitCount") } }).hook {
                         intercept(false)
                     }

@@ -18,7 +18,7 @@ object FixInstallButtonDisplayException : YukiBaseHooker() {
                     firstField { type = SecureRandom::class }.of(instance).set(SecureRandom())
                 }
             }
-            optional().firstMethodOrNull { name = "getText" }?.hook {
+            optional(true).firstMethodOrNull { name = "getText" }?.hook {
                 before {
                     firstMethod { name = "setCts" }.of(instance).invoke(true)
                     firstField { type = SecureRandom::class }.of(instance).set(SecureRandom())
@@ -33,7 +33,7 @@ object FixInstallButtonDisplayException : YukiBaseHooker() {
                     firstField { type = SecureRandom::class }.of(instance).set(SecureRandom())
                 }
             }
-            optional().firstMethodOrNull { name = "getText" }?.hook {
+            optional(true).firstMethodOrNull { name = "getText" }?.hook {
                 before {
                     firstMethod { name = "setCts" }.of(instance).invoke(true)
                     firstField { type = SecureRandom::class }.of(instance).set(SecureRandom())

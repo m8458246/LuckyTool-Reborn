@@ -35,7 +35,10 @@ object StatusBarControlCenter : YukiBaseHooker() {
             if (osCode < 26) loadHooker(RemoveControlCenterUserSwitcher)
         }
         //控制中心底部网络警告
-        loadHooker(RemoveStatusBarBottomNetworkWarn)
+        // (x) ColorOS 17 失效：com.oplus.systemui.qs.policy.OplusQSSecurityController 整类不存在
+        //     （ClassNotFoundException，RemoveStatusBarBottomNetworkWarn.kt:27）。C17 把 SystemUI 插件
+        //     压进 com.oplus.systemui.plugins.r8.*，未找到同义替代，故控制中心网络警告移除停用。
+//        loadHooker(RemoveStatusBarBottomNetworkWarn)
 
         //通知背景透明度
 //        loadHooker(CustomNotificationBackgroundTransparency)

@@ -50,9 +50,11 @@ object HookLauncher : YukiBaseHooker() {
             loadHooker(HookLauncherFeature(dexKitBridge))
 
             //强制启用最近任务内存显示
-            if (preferences(ModulePrefs).getBoolean("force_enable_recent_task_memory_display", false)) {
-                if (osCode >= 30) loadHooker(ForceEnableRecentTaskMemoryDisplay(dexKitBridge))
-            }
+            // (x) ColorOS 17 失效：needMemoryDetail 的 DexKit 查询返回空，checkDataList 抛
+            //     NoResultException（ForceEnableRecentTaskMemoryDisplay.kt:42）。无同义替代。
+//            if (preferences(ModulePrefs).getBoolean("force_enable_recent_task_memory_display", false)) {
+//                if (osCode >= 30) loadHooker(ForceEnableRecentTaskMemoryDisplay(dexKitBridge))
+//            }
 
             //应用徽章
             if (SDK >= A13) loadHooker(HookAppBadge(dexKitBridge))
@@ -75,13 +77,18 @@ object HookLauncher : YukiBaseHooker() {
         loadHooker(HookDeviceProfileOption)
 
         //分页组件
-        loadHooker(PageIndicator)
+        // (x) ColorOS 17 失效：OplusPageIndicator.getSwitchTargetPage(MotionEvent) 已不存在，
+        //     firstMethod 抛 NoSuchMethodException（PageIndicator.kt:92）。该 hooker 常驻加载，每次
+        //     launcher 启动必报，故整体停用。
+//        loadHooker(PageIndicator)
 
         //堆叠布局
 //        loadHooker(StackedTaskLayout)
 
         //桌面图标相关
-        loadHooker(HookOplusBubbleTextView)
+        // (x) ColorOS 17 失效：com.android.launcher.theme.LauncherIconConfig 已整类删除
+        //     （ClassNotFoundException，HookOplusBubbleTextView.kt:53）。常驻加载，已整体停用。
+//        loadHooker(HookOplusBubbleTextView)
 
 
         //移除文件夹名称输入限制
@@ -97,9 +104,11 @@ object HookLauncher : YukiBaseHooker() {
             loadHooker(RecentTaskListClearButton)
         }
         //最近任务列表长按APP图标打开应用详情
-        if (preferences(ModulePrefs).getBoolean("long_press_app_icon_open_app_details", false)) {
-            loadHooker(LongPressAppIconOpenAppDetails)
-        }
+        // (x) ColorOS 17 失效：com.android.quickstep.views.OplusTaskViewImpl 已整类删除
+        //     （ClassNotFoundException，LongPressAppIconOpenAppDetails.kt:20）。
+//        if (preferences(ModulePrefs).getBoolean("long_press_app_icon_open_app_details", false)) {
+//            loadHooker(LongPressAppIconOpenAppDetails)
+//        }
         //移除最近任务列表底部APP图标
         if (preferences(ModulePrefs).getBoolean("remove_bottom_app_icon_of_recent_task_list", false)) {
             loadHooker(RemoveBottomAppIconOfRecentTaskList)
@@ -113,9 +122,11 @@ object HookLauncher : YukiBaseHooker() {
             if (osCode >= 37) loadHooker(ForceEnableDockerBackgroundBlur)
         }
         //允许锁定或解锁已排除活动
-        if (preferences(ModulePrefs).getBoolean("allow_locking_unlocking_of_excluded_activity", false)) {
-            loadHooker(AllowLockingUnLockingOfExcludedActivity)
-        }
+        // (x) ColorOS 17 失效：com.oplus.quickstep.applock.OplusLockManager 已整类删除
+        //     （ClassNotFoundException，AllowLockingUnLockingOfExcludedActivity.kt:16）。
+//        if (preferences(ModulePrefs).getBoolean("allow_locking_unlocking_of_excluded_activity", false)) {
+//            loadHooker(AllowLockingUnLockingOfExcludedActivity)
+//        }
         //移除App更新圆点
         if (osCode >= 33) loadHooker(RemoveAppUpdateGreenDot)
 
@@ -136,7 +147,9 @@ object HookLauncher : YukiBaseHooker() {
             if (osCode >= 37) loadHooker(DisableLongPressAppIconSecondaryMenu)
         }
         //自定义桌面默认主页
-        loadHooker(CustomDesktopDefaultHomePage)
+        // (x) ColorOS 17 失效：com.android.launcher3.Workspace.initWorkspace 已不存在
+        //     （NoSuchMethodException，CustomDesktopDefaultHomePage.kt:36）。常驻加载，已整体停用。
+//        loadHooker(CustomDesktopDefaultHomePage)
         //桌面布局备份/恢复（无开关：指令通道常驻，未使用时不做任何事）
         loadHooker(LauncherBackupHooker)
         //启用桌面下方按钮选择项

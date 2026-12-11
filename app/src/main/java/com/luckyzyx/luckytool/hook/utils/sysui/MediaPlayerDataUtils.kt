@@ -17,7 +17,7 @@ class MediaPlayerDataUtils(val classLoader: ClassLoader?) {
     fun getMediaDataStatus(): Any? {
         val mediaPlayerData = clazz.resolve().firstField { name = "INSTANCE" }.get() ?: return null
         val firstActiveMediaKey = mediaPlayerData.asResolver().let {
-            (it.optional().firstMethodOrNull { name = "getFirstActiveMediaSortKey" }
+            (it.optional(true).firstMethodOrNull { name = "getFirstActiveMediaSortKey" }
                 ?: it.firstMethod { name = "firstActiveMedia" }).invoke()
         } ?: return null
         val mediaDataKey = mediaPlayerData.asResolver().firstMethod { name = "getMediaDataKey" }

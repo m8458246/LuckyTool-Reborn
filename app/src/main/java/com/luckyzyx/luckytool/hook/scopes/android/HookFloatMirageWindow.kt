@@ -70,7 +70,7 @@ object HookFloatMirageWindow : YukiBaseHooker() {
 
             //宿主在悬浮球进入 / 任务最小化时回调，借此把挂起任务接到后台串流（mirage）上
             "com.android.server.wm.OplusFlexibleDCSManager".toClass().resolve().apply {
-                (optional().firstMethodOrNull { name = "onFloatHandleEnter" }
+                (optional(true).firstMethodOrNull { name = "onFloatHandleEnter" }
                     ?: firstMethod { name = "startMinimize" }).hook {
                     after {
                         val info = firstArg().get() ?: return@after
@@ -258,7 +258,7 @@ object HangUpKeepAlive : YukiBaseHooker() {
     //否则同一个任务再次贴边会被 displayId 判定成「已在挂起中」而永远跳过
     private fun hookSelfHeal() {
         MIRAGE_DISPLAY_MANAGER.toClass().resolve().apply {
-            optional().firstMethodOrNull { name = "releaseVirtualDisplayDevice";parameterCount = 1 }?.intercept {
+            optional(true).firstMethodOrNull { name = "releaseVirtualDisplayDevice";parameterCount = 1 }?.intercept {
                 val result = proceed()
                 runCatching {
                     val displayId = firstArg() as? Int ?: return@runCatching
@@ -271,7 +271,7 @@ object HangUpKeepAlive : YukiBaseHooker() {
             LogUtils.d(TAG, "hookSelfHeal", "hooked display release")
         }
         MIRAGE_WINDOW_MANAGER_SERVICE.toClass().resolve().apply {
-            optional().firstMethodOrNull { name = "moveStacksToDefaultDisplay" }?.intercept {
+            optional(true).firstMethodOrNull { name = "moveStacksToDefaultDisplay" }?.intercept {
                 val result = proceed()
                 runCatching {
                     val cleared = MirageHangUpState.onStacksMovedBack()
@@ -281,7 +281,7 @@ object HangUpKeepAlive : YukiBaseHooker() {
             }
         }
         MIRAGE_KEEP_ALIVE_POLICY.toClass().resolve().apply {
-            optional().firstMethodOrNull { name = "onStartFromPrimaryScreenRecents" }?.intercept {
+            optional(true).firstMethodOrNull { name = "onStartFromPrimaryScreenRecents" }?.intercept {
                 val result = proceed()
                 runCatching { onRestoreFromPrimary(args) }
                     .onFailure { LogUtils.e(TAG, "hookSelfHeal", "handle restore from primary failed: " + it) }
@@ -302,8 +302,8 @@ object HangUpKeepAlive : YukiBaseHooker() {
     private fun hookMinimize() {
         FLEXIBLE_DCS_MANAGER.toClass().resolve().apply {
             //startMinimize 是实测入口，onFloatHandleEnter 只是同族兜底
-            val method = optional().firstMethodOrNull { name = "startMinimize" }
-                ?: optional().firstMethodOrNull { name = "onFloatHandleEnter" }
+            val method = optional(true).firstMethodOrNull { name = "startMinimize" }
+                ?: optional(true).firstMethodOrNull { name = "onFloatHandleEnter" }
             if (method == null) {
                 LogUtils.w(TAG, "hookMinimize", "startMinimize not found")
                 return
@@ -326,8 +326,8 @@ object HangUpKeepAlive : YukiBaseHooker() {
         if (getOSVersionCode != 34) return
         ZOOM_STATE_MANAGER.toClass().resolve().apply {
             val methods = listOfNotNull(
-                optional().firstMethodOrNull { name = "onZoomEnter";parameterCount = 4 },
-                optional().firstMethodOrNull { name = "enterZoom";parameterCount = 5 },
+                optional(true).firstMethodOrNull { name = "onZoomEnter";parameterCount = 4 },
+                optional(true).firstMethodOrNull { name = "enterZoom";parameterCount = 5 },
             )
             if (methods.isEmpty()) {
                 LogUtils.w(TAG, "hookZoomState", "zoom enter not found")
@@ -351,7 +351,7 @@ object HangUpKeepAlive : YukiBaseHooker() {
         val state = args.getOrNull(0) as? Int ?: return
         if (state != ZOOM_TO_MINI && state != SUPER_MINI_TO_MINI) return
         val task = (instance ?: return).asResolver()
-            .optional().firstFieldOrNull { name = ROOT_TASK_FIELD;superclass() }
+            .optional(true).firstFieldOrNull { name = ROOT_TASK_FIELD;superclass() }
             ?.get<Any?>()
         if (!MirageHangUpState.isTask(task)) {
             LogUtils.d(TAG, "onZoomStateEntered", "zoom state=$state without task, skip")
@@ -364,7 +364,7 @@ object HangUpKeepAlive : YukiBaseHooker() {
     //挂起中的任务不允许退到后台
     private fun hookMoveTaskToBack() {
         MIRAGE_WINDOW_MANAGER_SERVICE.toClass().resolve().apply {
-            optional().firstMethodOrNull { name = "moveTaskToBack" }?.intercept {
+            optional(true).firstMethodOrNull { name = "moveTaskToBack" }?.intercept {
                 if (!MirageHangUpState.isHangUp(MirageHangUpState.taskIdOf(firstArg()))) {
                     return@intercept proceed()
                 }
@@ -381,12 +381,12 @@ object HangUpKeepAlive : YukiBaseHooker() {
     //挂起瞬间系统会立刻删掉悬浮球，保留窗口内压住这次删除
     private fun hookKeepFloatHandle() {
         FLOAT_HANDLE_CONTROLLER.toClass().resolve().apply {
-            optional().firstMethodOrNull { name = "removeFloatHandle" }?.intercept {
+            optional(true).firstMethodOrNull { name = "removeFloatHandle" }?.intercept {
                 if (!MirageHangUpState.shouldKeepFloat(args)) return@intercept proceed()
                 LogUtils.d(TAG, "hookKeepFloatHandle", "keep float handle")
                 null
             }
-            optional().firstMethodOrNull { name = "isNeedRemoveFloat" }?.intercept {
+            optional(true).firstMethodOrNull { name = "isNeedRemoveFloat" }?.intercept {
                 if (!MirageHangUpState.shouldKeepFloat(args)) return@intercept proceed()
                 //C15+ 该方法返回 void，置空结果即跳过原方法
                 null
@@ -397,7 +397,7 @@ object HangUpKeepAlive : YukiBaseHooker() {
     //从贴边视图/悬浮球恢复任务时清掉挂起标记，虚拟屏等宿主把任务搬回主屏之后再放
     private fun hookReleaseOnRestore() {
         FLOAT_HANDLE_CONTROLLER.toClass().resolve().apply {
-            optional().firstMethodOrNull { name = "startActivityByFloatInfo" }?.intercept {
+            optional(true).firstMethodOrNull { name = "startActivityByFloatInfo" }?.intercept {
                 val taskId = MirageHangUpState.taskIdFromArgs(args)
                 val displayId = MirageHangUpState.clearHangUp(taskId)
                 if (taskId >= 0) LogUtils.d(TAG, "hookReleaseOnRestore", "restore from float info taskId=$taskId displayId=$displayId")
@@ -406,7 +406,7 @@ object HangUpKeepAlive : YukiBaseHooker() {
                 releaseAfterRestore(displayId)
                 result
             }
-            optional().firstMethodOrNull { name = "removeFloatHandleInner" }?.intercept {
+            optional(true).firstMethodOrNull { name = "removeFloatHandleInner" }?.intercept {
                 //保留窗口内先压住删除，窗口过了同一入口负责释放虚拟屏
                 if (MirageHangUpState.shouldKeepFloat(args)) {
                     LogUtils.d(TAG, "hookReleaseOnRestore", "keep float handle inner")
@@ -500,7 +500,7 @@ object HangUpKeepAlive : YukiBaseHooker() {
     private fun resumeTask(taskId: Int, task: Any) {
         runCatching {
             val resumed = task.asResolver()
-                .optional().firstMethodOrNull { name = "resumeTopActivityUncheckedLocked";emptyParameters() }
+                .optional(true).firstMethodOrNull { name = "resumeTopActivityUncheckedLocked";emptyParameters() }
                 ?.invoke<Boolean>() ?: false
             LogUtils.d(TAG, "resumeTask", "resume taskId=$taskId result=$resumed")
         }.onFailure { LogUtils.e(TAG, "resumeTask", "resume task $taskId failed: " + it) }
@@ -511,7 +511,7 @@ object HangUpKeepAlive : YukiBaseHooker() {
         if (pkgName.isNullOrEmpty()) return null
         return runCatching {
             val application = APP_GLOBALS.toClass().resolve()
-                .optional().firstMethodOrNull { name = "getInitialApplication";emptyParameters() }
+                .optional(true).firstMethodOrNull { name = "getInitialApplication";emptyParameters() }
                 ?.invoke<Context>() ?: return@runCatching null
             application.packageManager.getLaunchIntentForPackage(pkgName)
         }.getOrElse {
@@ -522,9 +522,9 @@ object HangUpKeepAlive : YukiBaseHooker() {
 
     private fun baseIntentOf(task: Any): Intent? = runCatching {
         val taskInfo = task.asResolver()
-            .optional().firstMethodOrNull { name = "getTaskInfo";emptyParameters() }
+            .optional(true).firstMethodOrNull { name = "getTaskInfo";emptyParameters() }
             ?.invoke<Any?>() ?: return@runCatching null
-        taskInfo.asResolver().optional().firstFieldOrNull { type = Intent::class;superclass() }
+        taskInfo.asResolver().optional(true).firstFieldOrNull { type = Intent::class;superclass() }
             ?.get<Intent>()?.let { Intent(it) }
     }.getOrNull()
 }

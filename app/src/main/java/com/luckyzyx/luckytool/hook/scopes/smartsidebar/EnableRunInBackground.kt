@@ -40,7 +40,7 @@ object EnableRunInBackground : YukiBaseHooker() {
         targetTool.resolve().apply {
             if (targetTool.simpleName != "BackgroundRunTool") {
                 if (isC17) {
-                    optional().firstMethodOrNull {
+                    optional(true).firstMethodOrNull {
                         name = "f";emptyParameters();returnType = Int::class
                     }?.intercept {
                         val context = firstField { type = Context::class; superclass() }.of(instance)
@@ -48,7 +48,7 @@ object EnableRunInBackground : YukiBaseHooker() {
                         context.injectModuleResources()
                         R.string.run_in_background
                     }
-                    optional().firstMethodOrNull {
+                    optional(true).firstMethodOrNull {
                         name = "e";emptyParameters();returnType = Int::class
                     }?.intercept {
                         val context = firstField { type = Context::class; superclass() }.of(instance)
@@ -71,9 +71,9 @@ object EnableRunInBackground : YukiBaseHooker() {
                     }
                 }
             }
-            val handleMethod = if (isC17) optional().firstMethodOrNull {
+            val handleMethod = if (isC17) optional(true).firstMethodOrNull {
                 name = "k";emptyParameters()
-            } else optional().firstMethodOrNull {
+            } else optional(true).firstMethodOrNull {
                 name = "handle";emptyParameters()
             }
             handleMethod?.hook {
@@ -88,9 +88,9 @@ object EnableRunInBackground : YukiBaseHooker() {
                     result = null
                 }
             }
-            val availableMethod = if (isC17) optional().firstMethodOrNull {
+            val availableMethod = if (isC17) optional(true).firstMethodOrNull {
                 name = "m";emptyParameters();returnType = Boolean::class
-            } else optional().firstMethodOrNull {
+            } else optional(true).firstMethodOrNull {
                 name = "isToolAvailable";emptyParameters()
             }
             availableMethod?.hook {

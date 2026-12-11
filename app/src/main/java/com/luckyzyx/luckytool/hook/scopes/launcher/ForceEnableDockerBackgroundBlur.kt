@@ -37,7 +37,7 @@ object ForceEnableDockerBackgroundBlur : YukiBaseHooker() {
             }
         //Source ScreenUtils
         "com.android.common.util.ScreenUtils".toClass().resolve().apply {
-            optional().firstMethodOrNull { name = "hasLargeDisplayFeatures"; emptyParameters() }?.hook {
+            optional(true).firstMethodOrNull { name = "hasLargeDisplayFeatures"; emptyParameters() }?.hook {
                 before {
                     if (forcingBlur.get() == true) result = true
                 }
