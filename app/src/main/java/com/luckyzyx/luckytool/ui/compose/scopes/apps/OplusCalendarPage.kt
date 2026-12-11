@@ -23,11 +23,15 @@ object OplusCalendarPage {
         )
         switch(
             key = "remove_almanac_page_information_flow",
-            title = c.getString(R.string.remove_almanac_page_information_flow),
+            title = c.getString(R.string.remove_almanac_page_information_flow) + " (x)",
+            // (x) ColorOS 17 失效：AlmanacPagesAdapter 整类不存在
+            enabled = false,
         )
         switch(
             key = "remove_horoscope_page_information_flow",
-            title = c.getString(R.string.remove_horoscope_page_information_flow),
+            title = c.getString(R.string.remove_horoscope_page_information_flow) + " (x)",
+            // (x) ColorOS 17 失效：HoroscopeFragment 整类不存在
+            enabled = false,
         )
     }
 }
