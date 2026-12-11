@@ -18,11 +18,14 @@ object HookPackageInstaller : YukiBaseHooker() {
 
         DexkitUtils.create(appInfo.sourceDir) { dexKitBridge ->
             //Source FeatureOption
+            //C17: FeatureOption 的字符串被拆到多个类，skip_appdetail 落在 ContentObserver(Lgl/Lz5) 里，
+            //三个字符串不再同属一个类，导致三串 AND 匹配为空、整个 HookPackageInstaller 直接 return。
+            //这里只保留 FeatureOption 本体确实持有的两个字符串（C17 实测在 Lvs 里），
+            //旧版本 FeatureOption 同时含三串，是这两串的超集，因此仍然兼容。
             dexKitBridge.findClass {
                 matcher {
                     usingStrings(
                         "oppo.business.custom",
-                        "com.oplus.packageinstaller.skip_appdetail",
                         "com.oplus.unknown_source_app_install"
                     )
                 }
